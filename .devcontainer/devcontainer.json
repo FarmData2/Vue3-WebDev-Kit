@@ -82,7 +82,7 @@
       }
     }
   },
-  "postCreateCommand": "bash ./.devcontainer/postCreate.bash",
-  "postStartCommand": "bash ./.devcontainer/postStart.bash",
-  "postAttachCommand": "bash ./.devcontainer/postAttach.bash"
+  "postCreateCommand": ["bash", "./.devcontainer/postCreate.bash"],
+  "postStartCommand": ["bash", "./.devcontainer/postStart.bash"],
+  "postAttachCommand": ["bash", "./.devcontainer/postAttach.bash"]
 }
