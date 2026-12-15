@@ -1,0 +1,117 @@
+name: Validate PR body
+
+on:
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate_pr_body:
+    name: Validate PR purpose and issue link
+    if: github.event.action == 'opened' || github.event.changes.body
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR body
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const body = pr.data.body || '';
+            const validationErrors = [];
+            let assignmentIssue;
+
+            try {
+              const response = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: '.assignment',
+                ref: pr.data.base.sha,
+              });
+
+              if (!Array.isArray(response.data) && response.data.type === 'file') {
+                const assignment = Buffer.from(response.data.content, response.data.encoding).toString('utf8');
+                const issueMatch = /^issue:[ \t]*(\d+)[ \t]*$/im.exec(assignment);
+                if (issueMatch) {
+                  const issueNumber = Number(issueMatch[1]);
+                  if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
+                    assignmentIssue = issueNumber;
+                  }
+                }
+              }
+
+              if (assignmentIssue === undefined) {
+                validationErrors.push('The base branch .assignment file does not contain a valid issue number.');
+              }
+            } catch (error) {
+              if (error.status === 404) {
+                validationErrors.push('The feature branch in this PR was not created from an assignment starter branch.');
+              } else {
+                throw error;
+              }
+            }
+
+            const getSectionLines = (sectionName) => {
+              const lines = body.split(/\r?\n/);
+              const sectionLines = [];
+              let inSection = false;
+
+              for (const line of lines) {
+                const heading = /^###\s+(.+?)\s*$/.exec(line);
+                if (heading) {
+                  if (inSection) {
+                    break;
+                  }
+                  inSection = heading[1].toLowerCase() === sectionName.toLowerCase();
+                } else if (inSection) {
+                  sectionLines.push(line);
+                }
+              }
+
+              return inSection || sectionLines.length > 0 ? sectionLines : null;
+            };
+
+            const infoPrefix = '> &#9432;';
+            const purposeLines = getSectionLines('Purpose');
+            const purposeHasContent = purposeLines?.some((line) => line.trim() && !line.startsWith(infoPrefix));
+            if (!purposeHasContent) {
+              validationErrors.push('The Purpose section must contain text beyond its placeholder information.');
+            }
+
+            const relatedIssueLines = getSectionLines('Related Issue');
+            const closingReference = /\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)\b/i;
+            const hasMatchingIssueLink = assignmentIssue !== undefined && relatedIssueLines?.some((line) => {
+              if (!line.trim() || line.startsWith(infoPrefix)) {
+                return false;
+              }
+              const match = closingReference.exec(line);
+              return match && Number(match[1]) === assignmentIssue;
+            });
+            if (!hasMatchingIssueLink) {
+              validationErrors.push('The Related Issue section must contain a GitHub closing keyword followed by the issue number for the assignment (for example, `Closes #99`).');
+            }
+
+            if (validationErrors.length > 0) {
+              core.error(validationErrors.join('\n'));
+              if (!pr.data.draft) {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!) {
+                    convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
+                      pullRequest {
+                        isDraft
+                      }
+                    }
+                  }`,
+                  { pullRequestId: pr.data.node_id },
+                );
+              }
+              core.setFailed('PR body validation failed. The pull request is in draft until its body is corrected.');
+            } else {
+              core.info('PR Purpose and Related Issue sections are valid.');
+            }
