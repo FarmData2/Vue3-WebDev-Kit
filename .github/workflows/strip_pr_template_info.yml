@@ -1,0 +1,70 @@
+name: Strip PR template info
+
+on:
+  pull_request_target:
+    types: [opened, edited]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  strip_template_info:
+    name: Strip info from completed sections
+    if: github.event.action == 'opened' || github.event.changes.body
+    runs-on: ubuntu-latest
+    steps:
+      - name: Strip info from completed sections
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const body = pr.data.body || '';
+            const lines = body.split('\n');
+            const infoPrefix = '> &#9432;';
+            const cleanedLines = [];
+            let sectionLines = null;
+            let sectionHasContent = false;
+
+            const finishSection = () => {
+              if (sectionHasContent) {
+                cleanedLines.push(...sectionLines.filter((line) => !line.startsWith(infoPrefix)));
+              } else {
+                cleanedLines.push(...sectionLines);
+              }
+            };
+
+            for (const line of lines) {
+              if (/^###\s/.test(line)) {
+                if (sectionLines !== null) {
+                  finishSection();
+                }
+                sectionLines = [line];
+                sectionHasContent = false;
+              } else if (sectionLines === null) {
+                cleanedLines.push(line);
+              } else {
+                sectionLines.push(line);
+                if (line.trim() && !line.startsWith(infoPrefix)) {
+                  sectionHasContent = true;
+                }
+              }
+            }
+
+            if (sectionLines !== null) {
+              finishSection();
+            }
+
+            const cleanedBody = cleanedLines.join('\n');
+            if (cleanedBody !== body) {
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.payload.pull_request.number,
+                body: cleanedBody,
+              });
+              core.info('Removed informational lines from completed PR sections.');
+            }
