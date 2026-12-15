@@ -75,6 +75,18 @@ The assignments in this kit are written as issues in this repository. These assi
 - The `main` branch contains all of the starter code and structure for the repository.
 - `start-...` branches contain the starter code for each tutorial or extension.
   - E.g. `start-tutorial-A`, `start-extension-A`.
+  - Each `start-...` branch includes a `.assignment` file.
+    - This file is used by the Git shim (`bin/git`) to confirm the right starting point when creating a feature branch.
+    - The `.assignment` file contains:
+      ```text
+      assignment: Test It - this is a test.
+      start-branch: git-shim
+      issue: 7
+      ```
+    - `Assignment` gives the title of the assignment.
+    - `start-branch` gives the exact name of the start branch (the one containing the file.)
+    - `issue` indicates the number in the issue tracker for the assignment.
+
 - If commits are added to `main`, they should be merged into all `start-...` branches.
 
 ---

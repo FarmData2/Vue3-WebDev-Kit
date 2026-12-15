@@ -3,6 +3,7 @@
   "language": "en",
   "files": [
     "**/*.{js,vue,md,html,css,bash,svg}",
+    "**/*",
     ".github/**/*.md",
     ".github/skills/**/*.bash",
     ".devcontainer/**/*.bash"
@@ -22,6 +23,8 @@
     "cspell",
     "dbaeumer",
     "devcontainer",
+    "elif",
+    "esac",
     "esbenp",
     "eslint",
     "flashword",
@@ -32,6 +35,7 @@
     "njsproj",
     "ntvs",
     "prettier",
+    "reflog",
     "setsid",
     "streetsidesoftware",
     "toplevel",
