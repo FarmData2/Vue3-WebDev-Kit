@@ -51,34 +51,6 @@ jobs:
               core.info('Removed text before Assignment heading.');
             }
 
-      # Normalize checkboxes
-      - name: Normalize checkboxes
-        id: validate
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number,
-            });
-            let body = pr.data.body || '';
-            let bodyChanged = false;
-
-            // Normalize checked boxes: [x ], [ x], [ x ] -> [x] (case insensitive)
-            const malformedCheckedRegex = /\[\s*[xX]\s+\]|\[\s+[xX]\s*\]/g;
-            if (malformedCheckedRegex.test(body)) {
-              body = body.replace(malformedCheckedRegex, '[x]');
-
-              await github.rest.pulls.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: context.payload.pull_request.number,
-                body: body,
-              });
-              core.info('Normalized checkboxes in PR body.');
-            }
-
       # Add a comment with basic information to all new pull requests.
       - name: Add new PR comment
         if: github.event.action == 'opened'
@@ -88,7 +60,7 @@ jobs:
           body: |
             Thank you for your pull request. 
 
-            Note that all new pull requests to the Vue3-WebDev-Kit are opened as draft pull requests. 
+            Note that all new pull requests are converted to draft pull requests. 
 
             ### Submitting Your Work
 
