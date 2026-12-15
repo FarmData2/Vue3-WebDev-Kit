@@ -1,2 +1,3 @@
 Temporary file for testing PR trailer synchronization.
 Second synchronization test event.
+Third trailer-free synchronization test event.
