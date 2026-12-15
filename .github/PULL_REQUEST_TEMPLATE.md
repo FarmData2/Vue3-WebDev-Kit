@@ -1,26 +1,11 @@
-### Type of Work
+### Purpose
 
-> &#9432; _Check the box beside the Type of Work to indicate whether this pull request is for a tutorial or an extension. If editing, place an X in the [ ] (e.g. [X] to check it._
+> &#9432; _Provide a description of the purpose of this PR. This description should be a summary of the changes contained in the PR, not a simple reference to the assignment being completed._
 
-- [ ] - Tutorial
-- [ ] - Extension
+### Related Issue
 
-### Topic
+> &#9432; _Use a line like `Closes #22` to link this PR to the issue that it resolves.
 
-> &#9432; _Check the box beside the topic to which course topic this pull request applies. If editing, place an X in the [ ] (e.g. [X] to check it._
-
-- [ ] - 01 - HTML/CSS/JS
-- [ ] - 02 - Vue 1
-- [ ] - 03 - Vue 2
-- [ ] - 04 - Vue 3
-- [ ] - 05 - Vue 4
-- [ ] - 06 - Cypress Testing
-- [ ] - 07 - Vue Lifecycle Hooks and API Calls
-
-### Time Estimate
-
-> &#9432; _Provide an estimate of the number of hours you spent working on the contents of this pull request._
-
-### Additional Information
+### Feedback
 
 > &#9432; _Provide any feedback you have that might help improve this assignment for future students._
