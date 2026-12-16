@@ -2,9 +2,10 @@
   "version": "0.2",
   "language": "en",
   "files": [
-    "**/*.{js,vue,md,html,css,bash,svg}",
+    "**/*.{js,vue,md,html,css,bash,svg,yml}",
     "**/*",
     ".github/**/*.md",
+    ".github/**/*.yml",
     ".github/skills/**/*.bash",
     ".devcontainer/**/*.bash"
   ],
@@ -36,6 +37,8 @@
     "ntvs",
     "prettier",
     "reflog",
+    "retarget",
+    "Retargeted",
     "setsid",
     "streetsidesoftware",
     "toplevel",
