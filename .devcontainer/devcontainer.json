@@ -11,7 +11,7 @@
     }
   },
   "remoteEnv": {
-    "PATH": "${containerEnv:PATH}:/workspaces/Vue3-WebDev-Kit/bin"
+    "PATH": "/workspaces/Vue3-WebDev-Kit/bin:${containerEnv:PATH}"
   },
   "portsAttributes": {
     "3000": {

@@ -1,0 +1,147 @@
+#!/bin/bash
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+real_git=""
+IFS=: read -r -a path_entries <<< "$PATH"
+
+for path_entry in "${path_entries[@]}"; do
+    [[ -n "$path_entry" ]] || path_entry="."
+    resolved_entry="$(cd -- "$path_entry" 2>/dev/null && pwd)" || continue
+    if [[ "$resolved_entry" != "$script_dir" && -x "$resolved_entry/git" ]]; then
+        real_git="$resolved_entry/git"
+        break
+    fi
+done
+
+if [[ -z "$real_git" ]]; then
+    echo "Unable to locate the real git executable." >&2
+    exit 127
+fi
+
+command_name="${1-}"
+branch_name=""
+branch_creation=false
+
+if [[ "$command_name" == "branch" ]]; then
+    shift
+    positional_count=0
+    creation_form=true
+    positional_only=false
+
+    for arg in "$@"; do
+        if [[ "$positional_only" == true ]]; then
+            positional_count=$((positional_count + 1))
+            if [[ "$positional_count" -eq 1 ]]; then
+                branch_name="$arg"
+            fi
+        else
+            case "$arg" in
+                --)
+                    positional_only=true
+                    ;;
+                -d|-D|-m|-M|-c|-C|-l|-a|-r|-v|-vv|-q|--delete|--move|--copy|--list|--show-current|--all|--remotes|--verbose|--quiet|--edit-description|--unset-upstream|--set-upstream-to|--format|--sort|--contains|--no-contains|--merged|--no-merged|--points-at|--column)
+                    creation_form=false
+                    ;;
+                -f|--force|-t|--track|--no-track|--set-upstream|--no-set-upstream|--recurse-submodules|--no-recurse-submodules|--create-reflog|--color|--no-color)
+                    ;;
+                --track=*|--color=*)
+                    ;;
+                --*)
+                    creation_form=false
+                    ;;
+                -*)
+                    creation_form=false
+                    ;;
+                *)
+                    positional_count=$((positional_count + 1))
+                    if [[ "$positional_count" -eq 1 ]]; then
+                        branch_name="$arg"
+                    fi
+                    ;;
+            esac
+        fi
+    done
+
+    if [[ "$creation_form" == true && -n "$branch_name" && "$positional_count" -le 2 ]]; then
+        branch_creation=true
+    fi
+elif [[ "$command_name" == "switch" ]]; then
+    shift
+    switch_arguments=("$@")
+    for ((index = 0; index < ${#switch_arguments[@]}; index++)); do
+        argument="${switch_arguments[index]}"
+        case "$argument" in
+            -c|-C|--create|--force-create)
+                if ((index + 1 < ${#switch_arguments[@]})); then
+                    branch_name="${switch_arguments[index + 1]}"
+                    branch_creation=true
+                    break
+                fi
+                ;;
+            --create=*|--force-create=*|-c=*|-C=*)
+                branch_name="${argument#*=}"
+                branch_creation=true
+                break
+                ;;
+        esac
+    done
+else
+    exec "$real_git" "$@"
+fi
+
+if [[ "$branch_creation" == true ]]; then
+    repository_root="$("$real_git" rev-parse --show-toplevel 2>/dev/null)"
+    if [[ -z "$repository_root" ]]; then
+        exec "$real_git" "$command_name" "$@"
+    fi
+
+    current_branch=""
+    assignment_name=""
+    start_branch=""
+
+    current_branch="$("$real_git" -C "$repository_root" branch --show-current)"
+    if [[ -f "$repository_root/.assignment" ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            line="${line%$'\r'}"
+            case "$line" in
+                assignment:*)
+                    assignment_name="${line#assignment:}"
+                    assignment_name="${assignment_name#"${assignment_name%%[![:space:]]*}"}"
+                    assignment_name="${assignment_name%"${assignment_name##*[![:space:]]}"}"
+                    ;;
+                start-branch:*)
+                    start_branch="${line#start-branch:}"
+                    start_branch="${start_branch#"${start_branch%%[![:space:]]*}"}"
+                    start_branch="${start_branch%"${start_branch##*[![:space:]]}"}"
+                    ;;
+            esac
+        done < "$repository_root/.assignment"
+    fi
+
+    if [[ -n "$assignment_name" && -n "$start_branch" && "$current_branch" == "$start_branch" ]]; then
+        printf "The active branch (%s) is a starter branch for \"'%s'\".\n" "$current_branch" "$assignment_name" >&2
+        prompt="Is this the assignment you intend to work on?"
+    else
+        if [[ -n "$assignment_name" && -n "$start_branch" ]]; then
+            printf "The active branch (%s) was created from a starter branch for \"'%s'\".\n" "$current_branch" "$assignment_name" >&2
+            prompt="Is this the assignment you intend to work on?"
+        else
+            printf "No valid assignment metadata was found for the current branch.\n" >&2
+            prompt="Continue creating '$branch_name' anyway?"
+        fi
+    fi
+
+    printf '%s [y/N] ' "$prompt" >&2
+    answer=""
+    IFS= read -r answer || true
+    case "${answer,,}" in
+        y|yes)
+            ;;
+        *)
+            printf "Branch creation cancelled.\n" >&2
+            exit 1
+            ;;
+    esac
+fi
+
+exec "$real_git" "$command_name" "$@"
