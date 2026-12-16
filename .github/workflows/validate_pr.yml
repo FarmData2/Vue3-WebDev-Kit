@@ -1,8 +1,9 @@
-name: Validate PR body
+name: Validate PR
 
 # Checks the body of the PR to ensure that:
 # 1. The Purpose section contains non-placeholder content.
 # 2. The Related Issue section links the PR to the correct issue for the assignment.
+# 3. The Licensing Certification section is present and the DCO attestation is checked.
 
 on:
   pull_request_target:
@@ -118,4 +119,103 @@ jobs:
               core.setFailed('PR body validation failed. The pull request is in draft until its body is corrected.');
             } else {
               core.info('PR Purpose and Related Issue sections are valid.');
+            }
+
+  validate_licensing_certification:
+    name: Validate Licensing Certification
+    if: github.event.action == 'opened' || github.event.changes.body
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate DCO attestation
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pullNumber = context.payload.pull_request.number;
+            const pr = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pullNumber,
+            });
+
+            const templateResponse = await github.rest.repos.getContent({
+              owner,
+              repo,
+              path: '.github/PULL_REQUEST_TEMPLATE.md',
+              ref: pr.data.base.sha,
+            });
+            if (Array.isArray(templateResponse.data) || templateResponse.data.type !== 'file') {
+              core.setFailed('Could not read the pull request template from the PR base.');
+              return;
+            }
+
+            const template = Buffer.from(
+              templateResponse.data.content,
+              templateResponse.data.encoding,
+            ).toString('utf8');
+
+            const extractSection = (markdown, sectionName) => {
+              const lines = markdown.split(/\r?\n/);
+              const start = lines.findIndex((line) =>
+                new RegExp(`^###\\s+${sectionName}\\s*$`, 'i').test(line),
+              );
+              if (start === -1) {
+                return null;
+              }
+
+              let end = lines.findIndex(
+                (line, index) => index > start && /^###\s+/.test(line),
+              );
+              if (end === -1) {
+                end = lines.length;
+              }
+              return lines.slice(start, end).join('\n').trim();
+            };
+
+            const templateSection = extractSection(template, 'Licensing Certification');
+            if (!templateSection) {
+              core.setFailed('The PR template does not contain a Licensing Certification section.');
+              return;
+            }
+
+            let body = pr.data.body || '';
+            const certificationSection = extractSection(body, 'Licensing Certification');
+            if (!certificationSection) {
+              body = body.trimEnd()
+                ? `${body.trimEnd()}\n\n${templateSection}`
+                : templateSection;
+              await github.rest.pulls.update({
+                owner,
+                repo,
+                pull_number: pullNumber,
+                body,
+              });
+              core.info('Added the Licensing Certification section from the PR template.');
+            }
+
+            const hasCheckedDcoAttestation = certificationSection
+              ? certificationSection.split(/\r?\n/).some((line) =>
+                  /^\s*[-*]\s*\[[xX]\]\s+/.test(line) &&
+                  /attest/i.test(line) &&
+                  /(developer certificate of origin|developercertificate\.org|\bDCO\b)/i.test(line),
+                )
+              : false;
+
+            if (!hasCheckedDcoAttestation) {
+              core.error('The DCO attestation checkbox in Licensing Certification is not checked.');
+              if (!pr.data.draft) {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!) {
+                    convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
+                      pullRequest {
+                        isDraft
+                      }
+                    }
+                  }`,
+                  { pullRequestId: pr.data.node_id },
+                );
+              }
+              core.setFailed('DCO attestation is required. The pull request is in draft until it is checked.');
+            } else {
+              core.info('DCO attestation is checked.');
             }
