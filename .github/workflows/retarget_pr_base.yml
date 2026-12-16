@@ -1,0 +1,76 @@
+name: Retarget PR Base
+description: 'Targets pull requests at the start branch in their .assignment file.'
+
+# If a PR head contains an .assignment file, keep its base branch aligned with
+# the start-branch configured for that assignment.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  retarget_pr_base:
+    name: Retarget PR base branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retarget PR from assignment start branch
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pullNumber = context.payload.pull_request.number;
+            const pr = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pullNumber,
+            });
+
+            let assignment;
+            try {
+              const response = await github.rest.repos.getContent({
+                owner,
+                repo,
+                path: '.assignment',
+                ref: `refs/pull/${pullNumber}/head`,
+              });
+
+              if (Array.isArray(response.data) || response.data.type !== 'file') {
+                core.info('No .assignment file found in the PR head; leaving the base unchanged.');
+                return;
+              }
+
+              assignment = Buffer.from(
+                response.data.content,
+                response.data.encoding,
+              ).toString('utf8');
+            } catch (error) {
+              if (error.status === 404) {
+                core.info('No .assignment file found in the PR head; leaving the base unchanged.');
+                return;
+              }
+              throw error;
+            }
+
+            const startBranchMatch = /^start-branch:[ \t]*(.*?)[ \t]*$/im.exec(assignment);
+            const startBranch = startBranchMatch?.[1];
+            if (!startBranch) {
+              core.setFailed('The PR head .assignment file is missing a non-empty start-branch value.');
+              return;
+            }
+
+            if (pr.data.base.ref === startBranch) {
+              core.info(`PR already targets the configured start branch "${startBranch}".`);
+              return;
+            }
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: pullNumber,
+              base: startBranch,
+            });
+            core.info(`Retargeted PR from "${pr.data.base.ref}" to "${startBranch}".`);
