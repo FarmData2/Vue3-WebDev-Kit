@@ -2,7 +2,7 @@ name: New PR
 description: 'Handles new pull requests.'
 
 # Ensures that all new pull requests are marked as draft.
-# Removes commit message from above Assignment if PR was created on branch with one commit.
+# Removes commit message that is added above Purpose if PR was created on branch with one commit.
 # Adds a comment to all new pull requests with basic info.
 
 on:
@@ -37,7 +37,7 @@ jobs:
               pull_number: context.payload.pull_request.number,
             });
             const body = pr.data.body || '';
-            const purposeHeaderRegex = /^###\s+Assignment\s*$/im;
+            const purposeHeaderRegex = /^###\s+Purpose\s*$/im;
             const match = purposeHeaderRegex.exec(body);
 
             if (match && match.index > 0) {
@@ -48,35 +48,7 @@ jobs:
                 pull_number: context.payload.pull_request.number,
                 body: cleanedBody,
               });
-              core.info('Removed text before Assignment heading.');
-            }
-
-      # Normalize checkboxes
-      - name: Normalize checkboxes
-        id: validate
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number,
-            });
-            let body = pr.data.body || '';
-            let bodyChanged = false;
-
-            // Normalize checked boxes: [x ], [ x], [ x ] -> [x] (case insensitive)
-            const malformedCheckedRegex = /\[\s*[xX]\s+\]|\[\s+[xX]\s*\]/g;
-            if (malformedCheckedRegex.test(body)) {
-              body = body.replace(malformedCheckedRegex, '[x]');
-
-              await github.rest.pulls.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: context.payload.pull_request.number,
-                body: body,
-              });
-              core.info('Normalized checkboxes in PR body.');
+              core.info('Removed text before Purpose heading.');
             }
 
       # Add a comment with basic information to all new pull requests.
@@ -88,7 +60,7 @@ jobs:
           body: |
             Thank you for your pull request. 
 
-            Note that all new pull requests to the Vue3-WebDev-Kit are opened as draft pull requests. 
+            Note that all new pull requests are converted to draft pull requests. 
 
             ### Submitting Your Work
 
