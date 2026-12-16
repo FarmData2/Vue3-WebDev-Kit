@@ -9,3 +9,7 @@
 ### Feedback
 
 > &#9432; _Provide any feedback you have that might help improve this assignment for future students._
+
+### Licensing Certification
+
+- [] **I attest that myself and any co-authors meet the terms of the [Developer Certificate of Origin](https://developercertificate.org/) for the contents of this pull request.**
