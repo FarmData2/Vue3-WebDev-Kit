@@ -1,9 +1,12 @@
 name: Validate PR
 
 # Checks the body of the PR to ensure that:
-# 1. The Purpose section contains non-placeholder content.
-# 2. The Related Issue section links the PR to the correct issue for the assignment.
-# 3. The Licensing Certification section is present and the DCO attestation is checked.
+# 1. Check boxes are properly checked [ x], [ x], [ x ] convert to [x].
+# 2. Placeholder text is removed from PR body for sections that have content.
+# 3. Convert to draft if:
+#    1. The Purpose section does not contain content.
+#    2. The Related Issue section does not link the PR to the correct issue for the assignment.
+#    3. The Licensing Certification section is missing or the DCO attestation is not checked.
 
 on:
   pull_request_target:
