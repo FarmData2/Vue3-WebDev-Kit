@@ -1,6 +1,10 @@
 name: Normalize PR checkboxes
 description: 'Normalizes checked checkboxes in pull request bodies.'
 
+# Normalizes any checkboxes in the PR body.
+# Any of [x ], [ x], [ x ] are converted to [x] so that they are
+# recognized as checked boxes when rendered in Markdown.
+
 on:
   pull_request_target:
     types: [opened, edited]

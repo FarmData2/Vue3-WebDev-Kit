@@ -1,5 +1,8 @@
 name: Strip PR template info
 
+# Strips out the informational placeholders in any sections of
+# the PR template where additional content has been added.
+
 on:
   pull_request_target:
     types: [opened, edited]

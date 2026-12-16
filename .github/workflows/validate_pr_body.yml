@@ -1,5 +1,9 @@
 name: Validate PR body
 
+# Checks the body of the PR to ensure that:
+# 1. The Purpose section contains non-placeholder content.
+# 2. The Related Issue section links the PR to the correct issue for the assignment.
+
 on:
   pull_request_target:
     types: [opened, edited]

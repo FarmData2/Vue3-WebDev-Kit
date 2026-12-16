@@ -2,7 +2,7 @@ name: New PR
 description: 'Handles new pull requests.'
 
 # Ensures that all new pull requests are marked as draft.
-# Removes commit message from above Assignment if PR was created on branch with one commit.
+# Removes commit message that is added above Purpose if PR was created on branch with one commit.
 # Adds a comment to all new pull requests with basic info.
 
 on:
@@ -37,7 +37,7 @@ jobs:
               pull_number: context.payload.pull_request.number,
             });
             const body = pr.data.body || '';
-            const purposeHeaderRegex = /^###\s+Assignment\s*$/im;
+            const purposeHeaderRegex = /^###\s+Purpose\s*$/im;
             const match = purposeHeaderRegex.exec(body);
 
             if (match && match.index > 0) {
