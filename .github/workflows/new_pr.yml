@@ -48,7 +48,7 @@ jobs:
                 pull_number: context.payload.pull_request.number,
                 body: cleanedBody,
               });
-              core.info('Removed text before Assignment heading.');
+              core.info('Removed text before Purpose heading.');
             }
 
       # Add a comment with basic information to all new pull requests.

@@ -1,8 +1,10 @@
 name: Retarget PR Base
 description: 'Targets pull requests at the start branch in their .assignment file.'
 
-# If a PR head contains an .assignment file, keep its base branch aligned with
-# the start-branch configured for that assignment.
+# If a PR head contains an .assignment file, check that the base
+# branch for the PR is the start-branch indicated.  Retarget the
+# PR to the start-branch if necessary.  PRs from branches without
+# a .assignment file or a valid start-branch will not be retargeted.
 
 on:
   pull_request_target:
