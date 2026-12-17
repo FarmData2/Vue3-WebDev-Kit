@@ -1,10 +1,5 @@
 name: Preprocess PR Retarget Base
 
-# If a PR head contains an .assignment file, check that the base
-# branch for the PR is the start-branch indicated.  Retarget the
-# PR to the start-branch if necessary.  PRs from branches without
-# a .assignment file or a valid start-branch will not be retargeted.
-
 on:
   workflow_call:
 
