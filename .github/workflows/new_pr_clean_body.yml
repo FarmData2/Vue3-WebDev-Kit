@@ -1,0 +1,37 @@
+name: Clean New PR Body
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  clean_body:
+    name: Remove text before Purpose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove single commit info from PR body
+        if: github.event.action == 'opened'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const body = pr.data.body || '';
+            const purposeHeaderRegex = /^###\s+Purpose\s*$/im;
+            const match = purposeHeaderRegex.exec(body);
+
+            if (match && match.index > 0) {
+              const cleanedBody = body.slice(match.index);
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.payload.pull_request.number,
+                body: cleanedBody,
+              });
+              core.info('Removed text before Purpose heading.');
+            }
