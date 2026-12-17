@@ -1,0 +1,33 @@
+name: Welcome New PR
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  welcome_comment:
+    name: Add new PR comment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add new PR comment
+        if: github.event.action == 'opened'
+        uses: peter-evans/create-or-update-comment@v5
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body: |
+            Thank you for your pull request. 
+
+            Note that all new pull requests are converted to draft pull requests. 
+
+            ### Submitting Your Work
+
+            When you believe your work on the assignment is complete mark your pull request as ready for review to turn it in. 
+
+            ### Getting Help
+
+            If you have questions as you work you can get in touch via:
+            - comments on this pull request.
+            - comments on the associated issue(s).
+            - any other course communication channel(s).

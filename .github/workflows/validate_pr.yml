@@ -23,23 +23,20 @@ permissions:
 jobs:
   validate_purpose:
     name: Validate PR Purpose
-    if: github.event.action == 'opened' || github.event.changes.body
     uses: ./.github/workflows/validate_pr_purpose.yml
 
   validate_related_issue:
     name: Validate Related Issue
-    if: github.event.action == 'opened' || github.event.changes.body
     uses: ./.github/workflows/validate_pr_related_issue.yml
 
   validate_dco:
     name: Validate DCO Attestation
-    if: github.event.action == 'opened' || github.event.changes.body
     uses: ./.github/workflows/validate_pr_dco.yml
 
   finalize_pr_validation:
     name: Finalize PR validation
     needs: [validate_purpose, validate_related_issue, validate_dco]
-    if: always() && (github.event.action == 'opened' || github.event.changes.body)
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Convert invalid PR to draft
