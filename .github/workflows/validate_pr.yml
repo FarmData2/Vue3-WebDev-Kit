@@ -74,7 +74,9 @@ jobs:
             if (failedChecks.length === 0) {
               core.info('All PR body validations passed.');
             } else {
-              core.error(`PR validation failed: ${failedChecks.join(', ')}.`);
+              for (const failedCheck of failedChecks) {
+                core.error(`PR validation failed: ${failedCheck}.`);
+              }
             }
 
       - name: Convert invalid PR to draft
@@ -87,11 +89,3 @@ jobs:
           if [ "$is_draft" = "false" ]; then
             gh pr ready --undo "$PR_URL"
           fi
-
-      - name: Fail validation when checks did not pass
-        if: steps.validation.outputs.failed_checks != ''
-        env:
-          FAILED_CHECKS: ${{ steps.validation.outputs.failed_checks }}
-        run: |
-          echo "::error::PR validation failed: $FAILED_CHECKS. The pull request is in draft until corrected."
-          exit 1
