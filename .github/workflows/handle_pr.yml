@@ -11,11 +11,13 @@ permissions:
 jobs:
   new_pr:
     name: New PR handling
+    if: github.event.action == 'opened'
     uses: ./.github/workflows/new_pr.yml
 
   preprocess_pr:
     name: Preprocess PR
     needs: new_pr
+    if: always() && github.event.action != 'reopened'
     uses: ./.github/workflows/preprocess_pr.yml
 
   validate_pr:

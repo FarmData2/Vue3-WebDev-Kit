@@ -44,6 +44,7 @@ jobs:
         uses: actions/github-script@v9
         env:
           PREPROCESS_RESULT: ${{ inputs.preprocessing_result }}
+          EVENT_ACTION: ${{ github.event.action }}
           PURPOSE_RESULT: ${{ needs.validate_purpose.result }}
           PURPOSE_PASSED: ${{ needs.validate_purpose.outputs.passed }}
           ISSUE_RESULT: ${{ needs.validate_related_issue.result }}
@@ -53,7 +54,10 @@ jobs:
         with:
           script: |
             const failedChecks = [];
-            if (process.env.PREPROCESS_RESULT !== 'success') {
+            const preprocessingSkippedOnReopen =
+              process.env.PREPROCESS_RESULT === 'skipped' &&
+              process.env.EVENT_ACTION === 'reopened';
+            if (process.env.PREPROCESS_RESULT !== 'success' && !preprocessingSkippedOnReopen) {
               failedChecks.push('PR body preprocessing');
             }
             if (process.env.PURPOSE_RESULT !== 'success' || process.env.PURPOSE_PASSED !== 'true') {

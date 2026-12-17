@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Remove single commit info from PR body
-        if: github.event.action == 'opened'
         uses: actions/github-script@v9
         with:
           script: |
