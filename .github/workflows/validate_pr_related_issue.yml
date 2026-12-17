@@ -98,5 +98,5 @@ jobs:
             if (passed) {
               core.info('The Related Issue section links to the assignment issue.');
             } else {
-              core.error(validationError);
+              core.setFailed(validationError);
             }
