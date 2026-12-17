@@ -14,10 +14,8 @@ jobs:
 
   clean_body:
     name: Clean PR body
-    needs: make_draft
     uses: ./.github/workflows/new_pr_clean_body.yml
 
   welcome_comment:
     name: Add welcome comment
-    needs: clean_body
     uses: ./.github/workflows/new_pr_welcome_comment.yml
