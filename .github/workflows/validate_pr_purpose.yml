@@ -52,5 +52,5 @@ jobs:
             if (passed) {
               core.info('The Purpose section contains non-placeholder content.');
             } else {
-              core.error('The Purpose section must contain text beyond its placeholder information.');
+              core.setFailed('The Purpose section must contain text beyond its placeholder information.');
             }
