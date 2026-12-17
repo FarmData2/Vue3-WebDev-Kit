@@ -1,0 +1,56 @@
+name: Validate PR Purpose
+
+on:
+  workflow_call:
+    outputs:
+      passed:
+        description: Whether the PR Purpose section contains non-placeholder content
+        value: ${{ jobs.validate.outputs.passed }}
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Check Purpose content
+    runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - name: Validate Purpose content
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const body = pr.data.body || '';
+            const lines = body.split(/\r?\n/);
+            const sectionLines = [];
+            let inPurpose = false;
+            let purposeStarted = false;
+
+            for (const line of lines) {
+              const heading = /^###\s+(.+?)\s*$/.exec(line);
+              if (heading) {
+                if (purposeStarted) {
+                  break;
+                }
+                inPurpose = heading[1].toLowerCase() === 'purpose';
+                purposeStarted = inPurpose;
+              } else if (inPurpose) {
+                sectionLines.push(line);
+              }
+            }
+
+            const infoPrefix = '> &#9432;';
+            const passed = sectionLines.some((line) => line.trim() && !line.startsWith(infoPrefix));
+            core.setOutput('passed', String(passed));
+            if (passed) {
+              core.info('The Purpose section contains non-placeholder content.');
+            } else {
+              core.error('The Purpose section must contain text beyond its placeholder information.');
+            }

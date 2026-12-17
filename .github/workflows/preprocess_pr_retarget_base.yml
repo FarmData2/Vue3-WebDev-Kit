@@ -1,5 +1,4 @@
-name: Retarget PR Base
-description: 'Targets pull requests at the start branch in their .assignment file.'
+name: Preprocess PR Retarget Base
 
 # If a PR head contains an .assignment file, check that the base
 # branch for the PR is the start-branch indicated.  Retarget the
@@ -7,8 +6,7 @@ description: 'Targets pull requests at the start branch in their .assignment fil
 # a .assignment file or a valid start-branch will not be retargeted.
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited]
+  workflow_call:
 
 permissions:
   contents: read

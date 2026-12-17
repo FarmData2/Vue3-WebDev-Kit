@@ -1,17 +1,15 @@
 name: New PR
-description: 'Handles new pull requests.'
 
 # Ensures that all new pull requests are marked as draft.
 # Removes commit message that is added above Purpose if PR was created on branch with one commit.
 # Adds a comment to all new pull requests with basic info.
 
 on:
-  pull_request_target:
-    types: [opened]
+  workflow_call:
 
 permissions:
   pull-requests: write
-  contents: write
+  contents: read
 
 jobs:
   make_draft_and_comment:
@@ -28,6 +26,7 @@ jobs:
 
       # Remove any text that appears above the Purpose heading.
       - name: Remove single commit info from PR body
+        if: github.event.action == 'opened'
         uses: actions/github-script@v9
         with:
           script: |
