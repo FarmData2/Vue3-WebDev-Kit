@@ -39,10 +39,12 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Convert invalid PR to draft
+      - name: Collect validation results
+        id: validation
         uses: actions/github-script@v9
         env:
           PREPROCESS_RESULT: ${{ inputs.preprocessing_result }}
+          EVENT_ACTION: ${{ github.event.action }}
           PURPOSE_RESULT: ${{ needs.validate_purpose.result }}
           PURPOSE_PASSED: ${{ needs.validate_purpose.outputs.passed }}
           ISSUE_RESULT: ${{ needs.validate_related_issue.result }}
@@ -52,7 +54,10 @@ jobs:
         with:
           script: |
             const failedChecks = [];
-            if (process.env.PREPROCESS_RESULT !== 'success') {
+            const preprocessingSkippedOnReopen =
+              process.env.PREPROCESS_RESULT === 'skipped' &&
+              process.env.EVENT_ACTION === 'reopened';
+            if (process.env.PREPROCESS_RESULT !== 'success' && !preprocessingSkippedOnReopen) {
               failedChecks.push('PR body preprocessing');
             }
             if (process.env.PURPOSE_RESULT !== 'success' || process.env.PURPOSE_PASSED !== 'true') {
@@ -65,26 +70,28 @@ jobs:
               failedChecks.push('DCO attestation');
             }
 
+            core.setOutput('failed_checks', failedChecks.join(', '));
             if (failedChecks.length === 0) {
               core.info('All PR body validations passed.');
-              return;
+            } else {
+              core.error(`PR validation failed: ${failedChecks.join(', ')}.`);
             }
 
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number,
-            });
-            if (!pr.data.draft) {
-              await github.graphql(
-                `mutation($pullRequestId: ID!) {
-                  convertPullRequestToDraft(input: {pullRequestId: $pullRequestId}) {
-                    pullRequest {
-                      isDraft
-                    }
-                  }
-                }`,
-                { pullRequestId: pr.data.node_id },
-              );
-            }
-            core.setFailed(`PR validation failed: ${failedChecks.join(', ')}. The pull request is in draft until corrected.`);
+      - name: Convert invalid PR to draft
+        if: steps.validation.outputs.failed_checks != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          is_draft=$(gh pr view "$PR_URL" --json isDraft --jq '.isDraft')
+          if [ "$is_draft" = "false" ]; then
+            gh pr ready --undo "$PR_URL"
+          fi
+
+      - name: Fail validation when checks did not pass
+        if: steps.validation.outputs.failed_checks != ''
+        env:
+          FAILED_CHECKS: ${{ steps.validation.outputs.failed_checks }}
+        run: |
+          echo "::error::PR validation failed: $FAILED_CHECKS. The pull request is in draft until corrected."
+          exit 1
