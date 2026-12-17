@@ -12,3 +12,7 @@
 - Make the columns the same width in all of the tables so that they align properly.
 - Use the characters ✅ for "Status" if the requirement is met and ❌ if the requirement is not met.
 - Write the table of results into a comment on the pull request.
+
+## Repository Changes
+
+- Work as a software engineering team member collaborating on improvements and extensions to the repository.

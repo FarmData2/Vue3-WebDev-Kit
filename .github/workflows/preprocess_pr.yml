@@ -1,0 +1,33 @@
+name: Preprocess PR
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  retarget_pr_base:
+    name: Retarget PR base branch
+    uses: ./.github/workflows/preprocess_pr_retarget_base.yml
+
+  sync_pr_trailers:
+    name: Sync PR trailers
+    needs: retarget_pr_base
+    uses: ./.github/workflows/preprocess_pr_sync_trailers.yml
+
+  normalize_checkboxes:
+    name: Normalize checkboxes
+    needs: sync_pr_trailers
+    uses: ./.github/workflows/preprocess_pr_normalize_checkboxes.yml
+
+  strip_completed_section_info:
+    name: Strip info from completed sections
+    needs: normalize_checkboxes
+    uses: ./.github/workflows/preprocess_pr_strip_info.yml
+
+  add_licensing_certification:
+    name: Add Licensing Certification section if missing
+    needs: strip_completed_section_info
+    uses: ./.github/workflows/preprocess_pr_add_licensing_certification.yml

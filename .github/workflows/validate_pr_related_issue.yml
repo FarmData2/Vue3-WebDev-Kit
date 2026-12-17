@@ -1,0 +1,102 @@
+name: Validate PR Related Issue
+
+on:
+  workflow_call:
+    outputs:
+      passed:
+        description: Whether the Related Issue section links to the assignment issue
+        value: ${{ jobs.validate.outputs.passed }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Check assignment issue link
+    runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - name: Validate Related Issue link
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const body = pr.data.body || '';
+            let assignmentIssue;
+            let validationError;
+
+            try {
+              const response = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: '.assignment',
+                ref: pr.data.base.sha,
+              });
+
+              if (!Array.isArray(response.data) && response.data.type === 'file') {
+                const assignment = Buffer.from(response.data.content, response.data.encoding).toString('utf8');
+                const issueMatch = /^issue:[ \t]*(\d+)[ \t]*$/im.exec(assignment);
+                if (issueMatch) {
+                  const issueNumber = Number(issueMatch[1]);
+                  if (Number.isSafeInteger(issueNumber) && issueNumber > 0) {
+                    assignmentIssue = issueNumber;
+                  }
+                }
+              }
+
+              if (assignmentIssue === undefined) {
+                validationError = 'The base branch .assignment file does not contain a valid issue number.';
+              }
+            } catch (error) {
+              if (error.status === 404) {
+                validationError = 'The feature branch in this PR was not created from an assignment starter branch.';
+              } else {
+                throw error;
+              }
+            }
+
+            const lines = body.split(/\r?\n/);
+            const sectionLines = [];
+            let inSection = false;
+            let sectionStarted = false;
+
+            for (const line of lines) {
+              const heading = /^###\s+(.+?)\s*$/.exec(line);
+              if (heading) {
+                if (sectionStarted) {
+                  break;
+                }
+                inSection = heading[1].toLowerCase() === 'related issue';
+                sectionStarted = inSection;
+              } else if (inSection) {
+                sectionLines.push(line);
+              }
+            }
+
+            const infoPrefix = '> &#9432;';
+            const closingReference = /\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)\b/i;
+            const hasMatchingIssueLink = assignmentIssue !== undefined && sectionLines.some((line) => {
+              if (!line.trim() || line.startsWith(infoPrefix)) {
+                return false;
+              }
+              const match = closingReference.exec(line);
+              return match && Number(match[1]) === assignmentIssue;
+            });
+            if (!hasMatchingIssueLink && !validationError) {
+              validationError = 'The Related Issue section must contain a GitHub closing keyword followed by the issue number for the assignment (for example, `Closes #99`).';
+            }
+
+            const passed = !validationError && hasMatchingIssueLink;
+            core.setOutput('passed', String(passed));
+            if (passed) {
+              core.info('The Related Issue section links to the assignment issue.');
+            } else {
+              core.error(validationError);
+            }
