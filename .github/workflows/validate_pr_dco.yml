@@ -54,5 +54,5 @@ jobs:
             if (passed) {
               core.info('DCO attestation is checked.');
             } else {
-              core.error('The DCO attestation checkbox in Licensing Certification is not checked.');
+              core.setFailed('The DCO attestation checkbox in Licensing Certification is not checked.');
             }
