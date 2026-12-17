@@ -1,9 +1,5 @@
 name: New PR
 
-# Ensures that all new pull requests are marked as draft.
-# Removes commit message that is added above Purpose if PR was created on branch with one commit.
-# Adds a comment to all new pull requests with basic info.
-
 on:
   workflow_call:
 
@@ -12,62 +8,16 @@ permissions:
   contents: read
 
 jobs:
-  make_draft_and_comment:
-    name: Make draft and comment
-    runs-on: ubuntu-latest
-    steps:
-      # Ensure the PR is a draft.
-      - name: Convert PR to draft
-        if: github.event.action == 'opened' && github.event.pull_request.draft == false
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr ready --undo ${{ github.event.pull_request.html_url }}
+  make_draft:
+    name: Make draft
+    uses: ./.github/workflows/new_pr_make_draft.yml
 
-      # Remove any text that appears above the Purpose heading.
-      - name: Remove single commit info from PR body
-        if: github.event.action == 'opened'
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number,
-            });
-            const body = pr.data.body || '';
-            const purposeHeaderRegex = /^###\s+Purpose\s*$/im;
-            const match = purposeHeaderRegex.exec(body);
+  clean_body:
+    name: Clean PR body
+    needs: make_draft
+    uses: ./.github/workflows/new_pr_clean_body.yml
 
-            if (match && match.index > 0) {
-              const cleanedBody = body.slice(match.index);
-              await github.rest.pulls.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: context.payload.pull_request.number,
-                body: cleanedBody,
-              });
-              core.info('Removed text before Purpose heading.');
-            }
-
-      # Add a comment with basic information to all new pull requests.
-      - name: Add new PR comment
-        if: github.event.action == 'opened'
-        uses: peter-evans/create-or-update-comment@v5
-        with:
-          issue-number: ${{ github.event.pull_request.number }}
-          body: |
-            Thank you for your pull request. 
-
-            Note that all new pull requests are converted to draft pull requests. 
-
-            ### Submitting Your Work
-
-            When you believe your work on the assignment is complete mark your pull request as ready for review to turn it in. 
-
-            ### Getting Help
-
-            If you have questions as you work you can get in touch via:
-            - comments on this pull request.
-            - comments on the associated issue(s).
-            - any other course communication channel(s).
+  welcome_comment:
+    name: Add welcome comment
+    needs: clean_body
+    uses: ./.github/workflows/new_pr_welcome_comment.yml
