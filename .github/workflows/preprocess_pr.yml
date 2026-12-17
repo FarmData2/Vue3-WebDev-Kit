@@ -13,15 +13,9 @@ jobs:
     if: github.event.action == 'opened' || github.event.action == 'edited'
     uses: ./.github/workflows/preprocess_pr_retarget_base.yml
 
-  sync_pr_trailers:
-    name: Sync PR trailers
-    needs: retarget_pr_base
-    if: always() && (github.event.action == 'opened' || github.event.action == 'synchronize')
-    uses: ./.github/workflows/preprocess_pr_sync_trailers.yml
-
   normalize_checkboxes:
     name: Normalize checkboxes
-    needs: sync_pr_trailers
+    needs: retarget_pr_base
     if: always() && (github.event.action == 'opened' || github.event.action == 'edited')
     uses: ./.github/workflows/preprocess_pr_normalize_checkboxes.yml
 
@@ -36,3 +30,9 @@ jobs:
     needs: strip_completed_section_info
     if: always() && (github.event.action == 'opened' || github.event.action == 'edited')
     uses: ./.github/workflows/preprocess_pr_add_licensing_certification.yml
+
+  sync_pr_trailers:
+    name: Sync PR trailers
+    needs: add_licensing_certification
+    if: always() && (github.event.action == 'opened' || github.event.action == 'synchronize')
+    uses: ./.github/workflows/preprocess_pr_sync_trailers.yml

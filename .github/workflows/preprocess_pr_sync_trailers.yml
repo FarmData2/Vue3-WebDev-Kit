@@ -32,10 +32,23 @@ jobs:
             const attributionHeaderRegex = /^###\s+Attributions\s*$/im;
 
             const currentBody = pr.body || '';
-            const attributionHeaderMatch = attributionHeaderRegex.exec(currentBody);
-            const existingAttributionsText = attributionHeaderMatch
-              ? currentBody.slice(attributionHeaderMatch.index)
-              : '';
+            const lines = currentBody.split(/\r?\n/);
+            const headingIndices = lines
+              .map((line, index) => /^###\s+/.test(line) ? index : -1)
+              .filter((index) => index !== -1);
+            const preamble = lines.slice(0, headingIndices[0] ?? lines.length).join('\n').trim();
+            const sections = headingIndices.map((start, index) => {
+              const end = headingIndices[index + 1] ?? lines.length;
+              return lines.slice(start, end).join('\n').trim();
+            });
+            const getSectionName = (section) =>
+              /^###\s+(.+?)\s*$/m.exec(section)?.[1].toLowerCase();
+            const attributionIndex = sections.findIndex(
+              (section) => attributionHeaderRegex.test(section.split(/\r?\n/, 1)[0]),
+            );
+            const existingAttributionsText = attributionIndex === -1
+              ? ''
+              : sections[attributionIndex];
 
             function normalizeIdentity(raw) {
               return (raw || '').replace(/\s+/g, ' ').trim();
@@ -176,14 +189,23 @@ jobs:
               .map((section) => section.join('\n'));
             const trailerText = trailerSections.join('\n\n');
 
-            const strippedBody = attributionHeaderMatch
-              ? currentBody.slice(0, attributionHeaderMatch.index).trimEnd()
-              : currentBody.trimEnd();
+            const preservedSections = sections.filter((_, index) => index !== attributionIndex);
+            const licensingIndex = preservedSections.findIndex(
+              (section) => getSectionName(section) === 'licensing certification',
+            );
+            const licensingSection = licensingIndex === -1
+              ? null
+              : preservedSections.splice(licensingIndex, 1)[0];
+            const preservedBody = [
+              preamble,
+              ...preservedSections,
+              licensingSection,
+            ].filter(Boolean).join('\n\n');
 
-            let newBody = strippedBody;
+            let newBody = preservedBody;
             if (trailerText) {
               const managedBlock = `### Attributions\n\n${trailerText}`;
-              newBody = strippedBody ? `${strippedBody}\n\n${managedBlock}` : managedBlock;
+              newBody = preservedBody ? `${preservedBody}\n\n${managedBlock}` : managedBlock;
             }
 
             if (newBody !== currentBody) {
