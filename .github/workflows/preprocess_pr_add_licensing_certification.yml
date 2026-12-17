@@ -38,40 +38,55 @@ jobs:
               templateResponse.data.content,
               templateResponse.data.encoding,
             ).toString('utf8');
-            const extractSection = (markdown, sectionName) => {
+            const parseSections = (markdown) => {
               const lines = markdown.split(/\r?\n/);
-              const start = lines.findIndex((line) =>
-                new RegExp(`^###\\s+${sectionName}\\s*$`, 'i').test(line),
-              );
-              if (start === -1) {
-                return null;
-              }
-
-              let end = lines.findIndex(
-                (line, index) => index > start && /^###\s+/.test(line),
-              );
-              if (end === -1) {
-                end = lines.length;
-              }
-              return lines.slice(start, end).join('\n').trim();
+              const headingIndices = lines
+                .map((line, index) => /^###\s+/.test(line) ? index : -1)
+                .filter((index) => index !== -1);
+              const preamble = lines.slice(0, headingIndices[0] ?? lines.length).join('\n').trim();
+              const sections = headingIndices.map((start, index) => {
+                const end = headingIndices[index + 1] ?? lines.length;
+                return lines.slice(start, end).join('\n').trim();
+              });
+              return { preamble, sections };
             };
 
-            const templateSection = extractSection(template, 'Licensing Certification');
+            const getSectionName = (section) =>
+              /^###\s+(.+?)\s*$/m.exec(section)?.[1].toLowerCase();
+
+            const templateSections = parseSections(template).sections;
+            const templateSection = templateSections.find(
+              (section) => getSectionName(section) === 'licensing certification',
+              );
             if (!templateSection) {
               core.setFailed('The PR template does not contain a Licensing Certification section.');
               return;
             }
 
             const body = pr.data.body || '';
-            if (!extractSection(body, 'Licensing Certification')) {
-              const updatedBody = body.trimEnd()
-                ? `${body.trimEnd()}\n\n${templateSection}`
-                : templateSection;
+            const { preamble, sections } = parseSections(body);
+            const licensingIndex = sections.findIndex(
+              (section) => getSectionName(section) === 'licensing certification',
+            );
+            const licensingSection = licensingIndex === -1
+              ? templateSection
+              : sections.splice(licensingIndex, 1)[0];
+            const attributionIndex = sections.findIndex(
+              (section) => getSectionName(section) === 'attributions',
+            );
+            sections.splice(
+              attributionIndex === -1 ? sections.length : attributionIndex,
+              0,
+              licensingSection,
+            );
+
+            const updatedBody = [preamble, ...sections].filter(Boolean).join('\n\n');
+            if (updatedBody !== body) {
               await github.rest.pulls.update({
                 owner,
                 repo,
                 pull_number: pullNumber,
                 body: updatedBody,
               });
-              core.info('Added the Licensing Certification section from the PR template.');
+              core.info('Placed the Licensing Certification section before Attributions or at the end of the PR body.');
             }
