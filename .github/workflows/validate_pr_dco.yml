@@ -1,0 +1,58 @@
+name: Validate PR DCO Attestation
+
+on:
+  workflow_call:
+    outputs:
+      passed:
+        description: Whether the DCO attestation checkbox is checked
+        value: ${{ jobs.validate.outputs.passed }}
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Check DCO attestation
+    runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - name: Validate DCO attestation
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const lines = (pr.data.body || '').split(/\r?\n/);
+            const sectionLines = [];
+            let inSection = false;
+            let sectionStarted = false;
+
+            for (const line of lines) {
+              const heading = /^###\s+(.+?)\s*$/.exec(line);
+              if (heading) {
+                if (sectionStarted) {
+                  break;
+                }
+                inSection = heading[1].toLowerCase() === 'licensing certification';
+                sectionStarted = inSection;
+              } else if (inSection) {
+                sectionLines.push(line);
+              }
+            }
+
+            const passed = sectionLines.some((line) =>
+              /^\s*[-*]\s*\[[xX]\]\s+/.test(line) &&
+              /attest/i.test(line) &&
+              /(developer certificate of origin|developercertificate\.org|\bDCO\b)/i.test(line),
+            );
+            core.setOutput('passed', String(passed));
+            if (passed) {
+              core.info('DCO attestation is checked.');
+            } else {
+              core.error('The DCO attestation checkbox in Licensing Certification is not checked.');
+            }

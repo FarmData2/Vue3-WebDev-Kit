@@ -1,5 +1,4 @@
-name: PR Trailer Sync
-description: 'Synchronize commit authors and trailers into the PR description.'
+name: Preprocess PR Sync Trailers
 
 # Automatically adds an "Attributions" section to PR descriptions containing
 # Assisted-by and Generated-by trailers extracted from commit messages.
@@ -10,8 +9,7 @@ description: 'Synchronize commit authors and trailers into the PR description.'
 # section are preserved and duplicate attributions are eliminated.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize]
+  workflow_call:
 
 permissions:
   pull-requests: write

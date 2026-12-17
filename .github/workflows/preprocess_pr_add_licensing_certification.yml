@@ -1,0 +1,77 @@
+name: Add PR Licensing Certification Section
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  add_section:
+    name: Add Licensing Certification section if missing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add Licensing Certification section if missing
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pullNumber = context.payload.pull_request.number;
+            const pr = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pullNumber,
+            });
+            const templateResponse = await github.rest.repos.getContent({
+              owner,
+              repo,
+              path: '.github/PULL_REQUEST_TEMPLATE.md',
+              ref: pr.data.base.sha,
+            });
+            if (Array.isArray(templateResponse.data) || templateResponse.data.type !== 'file') {
+              core.setFailed('Could not read the pull request template from the PR base.');
+              return;
+            }
+
+            const template = Buffer.from(
+              templateResponse.data.content,
+              templateResponse.data.encoding,
+            ).toString('utf8');
+            const extractSection = (markdown, sectionName) => {
+              const lines = markdown.split(/\r?\n/);
+              const start = lines.findIndex((line) =>
+                new RegExp(`^###\\s+${sectionName}\\s*$`, 'i').test(line),
+              );
+              if (start === -1) {
+                return null;
+              }
+
+              let end = lines.findIndex(
+                (line, index) => index > start && /^###\s+/.test(line),
+              );
+              if (end === -1) {
+                end = lines.length;
+              }
+              return lines.slice(start, end).join('\n').trim();
+            };
+
+            const templateSection = extractSection(template, 'Licensing Certification');
+            if (!templateSection) {
+              core.setFailed('The PR template does not contain a Licensing Certification section.');
+              return;
+            }
+
+            const body = pr.data.body || '';
+            if (!extractSection(body, 'Licensing Certification')) {
+              const updatedBody = body.trimEnd()
+                ? `${body.trimEnd()}\n\n${templateSection}`
+                : templateSection;
+              await github.rest.pulls.update({
+                owner,
+                repo,
+                pull_number: pullNumber,
+                body: updatedBody,
+              });
+              core.info('Added the Licensing Certification section from the PR template.');
+            }

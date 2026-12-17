@@ -1,0 +1,37 @@
+name: Normalize PR Checkboxes
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  normalize:
+    name: Normalize checkboxes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Normalize checked boxes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            let body = pr.data.body || '';
+
+            // Normalize checked boxes: [x ], [ x], [ x ] -> [x] (case insensitive)
+            const malformedCheckedRegex = /\[\s*[xX]\s+\]|\[\s+[xX]\s*\]/g;
+            if (malformedCheckedRegex.test(body)) {
+              body = body.replace(malformedCheckedRegex, '[x]');
+
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.payload.pull_request.number,
+                body,
+              });
+              core.info('Normalized checkboxes in PR body.');
+            }
