@@ -1,0 +1,56 @@
+name: Validate PR No Empty Sections
+
+on:
+  workflow_call:
+    outputs:
+      passed:
+        description: Whether every third-level heading section contains content
+        value: ${{ jobs.validate.outputs.passed }}
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate:
+    name: Check for empty sections
+    runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.check.outputs.passed }}
+    steps:
+      - name: Validate PR sections
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const pr = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            const lines = (pr.data.body || '').split(/\r?\n/);
+            const sections = [];
+            let currentSection;
+
+            for (const line of lines) {
+              const heading = /^###\s+(.+?)\s*$/.exec(line);
+              if (heading) {
+                if (currentSection) {
+                  sections.push(currentSection);
+                }
+                currentSection = { title: heading[1], hasContent: false };
+              } else if (currentSection && line.trim()) {
+                currentSection.hasContent = true;
+              }
+            }
+            if (currentSection) {
+              sections.push(currentSection);
+            }
+
+            const emptySections = sections.filter((section) => !section.hasContent);
+            const passed = emptySections.length === 0;
+            core.setOutput('passed', String(passed));
+            if (passed) {
+              core.info('All PR sections contain content.');
+            } else {
+              core.setFailed(`Empty PR sections: ${emptySections.map((section) => section.title).join(', ')}.`);
+            }
