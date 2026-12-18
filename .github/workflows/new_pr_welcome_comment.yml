@@ -1,4 +1,4 @@
-name: Welcome New PR
+name: Add Welcome Comment to New PR
 
 on:
   workflow_call:
@@ -8,7 +8,6 @@ permissions:
 
 jobs:
   welcome_comment:
-    name: Add new PR comment
     runs-on: ubuntu-latest
     steps:
       - name: Add new PR comment

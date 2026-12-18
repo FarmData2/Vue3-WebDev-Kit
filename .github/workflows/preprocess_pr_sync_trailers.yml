@@ -1,4 +1,4 @@
-name: Preprocess PR Sync Trailers
+name: Sync PR Attribution Trailers
 
 # Automatically adds an "Attributions" section to PR descriptions containing
 # Assisted-by and Generated-by trailers extracted from commit messages.
@@ -17,7 +17,6 @@ permissions:
 
 jobs:
   sync_trailers:
-    name: Sync PR trailers
     runs-on: ubuntu-latest
     steps:
       - name: Update Attributions in PR body from commit trailers

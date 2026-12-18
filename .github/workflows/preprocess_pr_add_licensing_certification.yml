@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   add_section:
-    name: Add Licensing Certification section if missing
     runs-on: ubuntu-latest
     steps:
       - name: Add Licensing Certification section if missing

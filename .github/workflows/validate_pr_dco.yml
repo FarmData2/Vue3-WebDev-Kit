@@ -1,4 +1,4 @@
-name: Validate PR DCO Attestation
+name: Check for DCO Attestation
 
 on:
   workflow_call:
@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   validate:
-    name: Check DCO attestation
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

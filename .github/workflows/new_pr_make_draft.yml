@@ -1,4 +1,4 @@
-name: Make New PR Draft
+name: Convert New PR to Draft
 
 on:
   workflow_call:
@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   make_draft:
-    name: Convert PR to draft
     runs-on: ubuntu-latest
     steps:
       - name: Convert PR to draft

@@ -1,4 +1,4 @@
-name: Strip PR Placeholder Info
+name: Strip PR Template Placeholder Info
 
 on:
   workflow_call:
@@ -8,7 +8,6 @@ permissions:
 
 jobs:
   strip_info:
-    name: Strip info from completed sections
     runs-on: ubuntu-latest
     steps:
       - name: Strip info from completed sections

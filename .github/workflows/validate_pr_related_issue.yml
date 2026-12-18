@@ -1,4 +1,4 @@
-name: Validate PR Related Issue
+name: Check Related Issue Link
 
 on:
   workflow_call:
@@ -13,7 +13,6 @@ permissions:
 
 jobs:
   validate:
-    name: Check assignment issue link
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

@@ -1,4 +1,4 @@
-name: Preprocess PR Retarget Base
+name: Retarget PR Base Branch
 
 on:
   workflow_call:
@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   retarget_pr_base:
-    name: Retarget PR base branch
     runs-on: ubuntu-latest
     steps:
       - name: Retarget PR from assignment start branch

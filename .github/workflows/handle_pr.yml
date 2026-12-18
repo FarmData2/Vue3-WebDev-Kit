@@ -1,4 +1,4 @@
-name: Handle PR
+name: Handle PR Event
 
 on:
   pull_request_target:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   new_pr:
-    name: New PR handling
+    # name: New PR handling
     if: github.event.action == 'opened'
     permissions:
       contents: write
@@ -18,13 +18,13 @@ jobs:
     uses: ./.github/workflows/new_pr.yml
 
   preprocess_pr:
-    name: Preprocess PR
+    # name: Preprocess PR
     needs: new_pr
     if: always() && github.event.action != 'reopened'
     uses: ./.github/workflows/preprocess_pr.yml
 
   validate_pr:
-    name: Validate PR
+    # name: Validate PR
     needs: preprocess_pr
     if: always() && github.event.action != 'synchronize'
     permissions:
