@@ -20,9 +20,13 @@ jobs:
     name: Validate DCO Attestation
     uses: ./.github/workflows/validate_pr_dco.yml
 
+  validate_no_empty_sections:
+    name: Validate PR Sections
+    uses: ./.github/workflows/validate_pr_no_empty_sections.yml
+
   finalize_pr_validation:
     name: Finalize PR validation
-    needs: [validate_purpose, validate_related_issue, validate_dco]
+    needs: [validate_purpose, validate_related_issue, validate_dco, validate_no_empty_sections]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +40,8 @@ jobs:
           ISSUE_PASSED: ${{ needs.validate_related_issue.outputs.passed }}
           DCO_RESULT: ${{ needs.validate_dco.result }}
           DCO_PASSED: ${{ needs.validate_dco.outputs.passed }}
+          NO_EMPTY_SECTIONS_RESULT: ${{ needs.validate_no_empty_sections.result }}
+          NO_EMPTY_SECTIONS_PASSED: ${{ needs.validate_no_empty_sections.outputs.passed }}
         with:
           script: |
             const failedChecks = [];
@@ -47,6 +53,9 @@ jobs:
             }
             if (process.env.DCO_RESULT !== 'success' || process.env.DCO_PASSED !== 'true') {
               failedChecks.push('DCO attestation');
+            }
+            if (process.env.NO_EMPTY_SECTIONS_RESULT !== 'success' || process.env.NO_EMPTY_SECTIONS_PASSED !== 'true') {
+              failedChecks.push('Empty sections');
             }
 
             core.setOutput('failed_checks', failedChecks.join(', '));
