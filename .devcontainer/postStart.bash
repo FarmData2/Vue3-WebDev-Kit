@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 # Run the webserver.
 setsid --fork python3 \
   -m http.server 8000 \
