@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 echo -n "Checking for servers ..."
 for i in {1..15}; do
 # check for webserver using curl

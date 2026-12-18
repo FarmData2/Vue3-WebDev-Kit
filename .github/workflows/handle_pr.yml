@@ -26,7 +26,7 @@ jobs:
   validate_pr:
     name: Validate PR
     needs: preprocess_pr
-    if: always()
+    if: always() && github.event.action != 'synchronize'
     permissions:
       contents: write
       pull-requests: write
