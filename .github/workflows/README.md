@@ -55,7 +55,7 @@ On `opened` and `synchronize` events, collects `Assisted-by` and `Generated-by` 
 
 ## `validate_pr`
 
-[`validate_pr.yml`](validate_pr.yml) runs after the preprocessing workflow. It runs the three independent checks below, then collects their results. Each failed check is marked as failed and reported individually; if any of the three checks fails, the finalizer converts the PR to draft. The finalizer itself succeeds when its reporting and draft-conversion steps succeed.
+[`validate_pr.yml`](validate_pr.yml) runs after the preprocessing workflow. It runs the four independent checks below, then collects their results. Each failed check is marked as failed and reported individually; if any check fails, the finalizer converts the PR to draft. The finalizer itself succeeds when its reporting and draft-conversion steps succeed.
 
 ### [`validate_pr_purpose.yml`](validate_pr_purpose.yml)
 
@@ -68,3 +68,7 @@ Reads the expected issue number from `.assignment` on the PR base and checks tha
 ### [`validate_pr_dco.yml`](validate_pr_dco.yml)
 
 Checks that the DCO attestation checkbox in the Licensing Certification section is checked.
+
+### [`validate_pr_no_empty_sections.yml`](validate_pr_no_empty_sections.yml)
+
+Checks that every section defined by a third-level heading contains non-whitespace content.
