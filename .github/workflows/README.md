@@ -1,6 +1,6 @@
 # Pull Request Workflow Overview
 
-`handle_pr.yml` is the only workflow in this directory triggered directly by a pull request. It handles `opened`, `reopened`, `synchronize`, and `edited` events, then coordinates three reusable workflows in order:
+`handle_pr.yml` is the only workflow in this directory triggered directly by a pull request. It handles `opened`, `reopened`, `synchronize`, `edited` and `ready_for_review` events, then coordinates three reusable workflows in order:
 
 ```text
 handle_pr
@@ -55,7 +55,7 @@ On `opened` and `synchronize` events, collects `Assisted-by` and `Generated-by` 
 
 ## `validate_pr`
 
-[`validate_pr.yml`](validate_pr.yml) runs after the preprocessing workflow. It runs the three independent checks below, then collects their results. Each failed check is marked as failed and reported individually; if any check fails, the finalizer converts the PR to draft. The finalizer itself succeeds when its reporting and draft-conversion steps succeed.
+[`validate_pr.yml`](validate_pr.yml) runs after the preprocessing workflow. It runs the three independent checks below, then collects their results. Each failed check is marked as failed and reported individually; if any of the three checks fails, the finalizer converts the PR to draft. The finalizer itself succeeds when its reporting and draft-conversion steps succeed.
 
 ### [`validate_pr_purpose.yml`](validate_pr_purpose.yml)
 
