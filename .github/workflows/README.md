@@ -45,7 +45,7 @@ On `opened` and `edited` events, removes informational placeholder lines from se
 
 ### [`preprocess_pr_add_licensing_certification.yml`](preprocess_pr_add_licensing_certification.yml)
 
-On `opened` and `edited` events, ensures the PR body has exactly one Licensing Certification section matching the PR template. It preserves a checked box only when the attestation text is unchanged, and places the section immediately before Attributions when present or at the end of the body otherwise.
+On `opened` and `edited` events, ensures the PR body has exactly one Licensing Certification section matching the PR template and removes DCO-attestation checkboxes from elsewhere in the body. It preserves a checked box only when the attestation text is unchanged, and places the section immediately before Attributions when present or at the end of the body otherwise.
 
 ### [`preprocess_pr_sync_trailers.yml`](preprocess_pr_sync_trailers.yml)
 

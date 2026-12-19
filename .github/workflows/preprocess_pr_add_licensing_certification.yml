@@ -73,6 +73,12 @@ jobs:
 
             const body = pr.data.body || '';
             const { preamble, sections } = parseSections(body);
+            const isDcoAttestation = (line) =>
+              /^\s*[-*]\s+\[[ xX]\]\s+/.test(line) &&
+              /attest/i.test(line) &&
+              /(developer certificate of origin|developercertificate\.org|\bDCO\b)/i.test(line);
+            const stripDcoAttestations = (content) =>
+              content.split(/\r?\n/).filter((line) => !isDcoAttestation(line)).join('\n').trim();
             const licensingSections = sections.filter(
               (section) => getSectionName(section) === 'licensing certification',
             );
@@ -98,7 +104,7 @@ jobs:
             );
             const remainingSections = sections.filter(
               (section) => getSectionName(section) !== 'licensing certification',
-            );
+            ).map(stripDcoAttestations);
             const attributionIndex = remainingSections.findIndex(
               (section) => getSectionName(section) === 'attributions',
             );
@@ -108,7 +114,9 @@ jobs:
               licensingSection,
             );
 
-            const updatedBody = [preamble, ...remainingSections].filter(Boolean).join('\n\n');
+            const updatedBody = [stripDcoAttestations(preamble), ...remainingSections]
+              .filter(Boolean)
+              .join('\n\n');
             if (updatedBody !== body) {
               await github.rest.pulls.update({
                 owner,
