@@ -9,30 +9,30 @@ permissions:
 
 jobs:
   retarget_pr_base:
-    # name: Retarget PR base branch
+    name: Retarget Base Branch
     if: github.event.action == 'opened' || github.event.action == 'edited'
     uses: ./.github/workflows/preprocess_pr_retarget_base.yml
 
   normalize_checkboxes:
-    # name: Normalize checkboxes
+    name: Normalize Checkboxes
     needs: retarget_pr_base
     if: always() && (github.event.action == 'opened' || github.event.action == 'edited')
     uses: ./.github/workflows/preprocess_pr_normalize_checkboxes.yml
 
   strip_completed_section_info:
-    # name: Strip info from completed sections
+    name: Strip Template Placeholders
     needs: normalize_checkboxes
     if: always() && (github.event.action == 'opened' || github.event.action == 'edited')
     uses: ./.github/workflows/preprocess_pr_strip_info.yml
 
   add_licensing_certification:
-    # name: Add Licensing Certification section if missing
+    name: Add DCO Attestation
     needs: strip_completed_section_info
     if: always() && (github.event.action == 'opened' || github.event.action == 'edited')
     uses: ./.github/workflows/preprocess_pr_add_licensing_certification.yml
 
   sync_pr_trailers:
-    # name: Sync PR trailers
+    name: Sync Attribution Trailers
     needs: add_licensing_certification
     if: always() && (github.event.action == 'opened' || github.event.action == 'synchronize')
     uses: ./.github/workflows/preprocess_pr_sync_trailers.yml
