@@ -9,13 +9,13 @@ permissions:
 
 jobs:
   make_draft:
-    name: Make draft
+    name: Make Draft
     uses: ./.github/workflows/new_pr_make_draft.yml
 
   clean_body:
-    name: Clean PR body
+    name: Clean Body
     uses: ./.github/workflows/new_pr_clean_body.yml
 
   welcome_comment:
-    name: Add welcome comment
+    name: Add Welcome Comment
     uses: ./.github/workflows/new_pr_welcome_comment.yml

@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   clean_body:
+    name: ''
     runs-on: ubuntu-latest
     steps:
       - name: Remove single commit info from PR body
