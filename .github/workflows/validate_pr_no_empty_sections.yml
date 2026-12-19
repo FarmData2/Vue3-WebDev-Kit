@@ -5,13 +5,13 @@ on:
     outputs:
       passed:
         description: Whether every third-level heading section contains content
-        value: ${{ jobs.validate.outputs.passed }}
+        value: ${{ jobs.validate_no_empty_sections.outputs.passed }}
 
 permissions:
   pull-requests: read
 
 jobs:
-  validate:
+  validate_no_empty_sections:
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

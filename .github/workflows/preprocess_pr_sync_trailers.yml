@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  sync_trailers:
+  sync_pr_trailers:
     runs-on: ubuntu-latest
     steps:
       - name: Update Attributions in PR body from commit trailers

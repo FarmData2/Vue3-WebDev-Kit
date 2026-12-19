@@ -8,7 +8,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  add_section:
+  add_licensing_certification:
     runs-on: ubuntu-latest
     steps:
       - name: Add Licensing Certification section if missing
