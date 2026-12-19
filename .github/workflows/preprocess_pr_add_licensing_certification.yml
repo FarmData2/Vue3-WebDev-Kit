@@ -8,8 +8,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  add_section:
-    name: Add Licensing Certification section if missing
+  add_licensing_certification:
     runs-on: ubuntu-latest
     steps:
       - name: Add Licensing Certification section if missing
@@ -62,15 +61,36 @@ jobs:
               core.setFailed('The PR template does not contain a Licensing Certification section.');
               return;
             }
+            const templateCheckboxLine = templateSection.split(/\r?\n/).find(
+              (line) => /^\s*[-*]\s+\[[ xX]\]\s+/.test(line),
+            );
+            if (!templateCheckboxLine) {
+              core.setFailed('The PR template Licensing Certification section does not contain a checkbox.');
+              return;
+            }
+            const templateAttestation = templateCheckboxLine.replace(
+              /^\s*[-*]\s+\[[ xX]\]\s+/,
+              '',
+            ).trim();
 
             const body = pr.data.body || '';
             const { preamble, sections } = parseSections(body);
             const licensingIndex = sections.findIndex(
               (section) => getSectionName(section) === 'licensing certification',
             );
-            const licensingSection = licensingIndex === -1
-              ? templateSection
-              : sections.splice(licensingIndex, 1)[0];
+            let licensingSection = templateSection;
+            if (licensingIndex !== -1) {
+              const existingSection = sections.splice(licensingIndex, 1)[0];
+              const hasAttestationCheckbox = existingSection.split(/\r?\n/).some((line) => {
+                const checkbox = /^\s*[-*]\s+\[[ xX]\]\s+(.+)$/.exec(line);
+                return checkbox && checkbox[1].includes(templateAttestation);
+              });
+              if (hasAttestationCheckbox) {
+                licensingSection = existingSection;
+              } else {
+                core.info('Replaced the incomplete Licensing Certification section with the PR template section.');
+              }
+            }
             const attributionIndex = sections.findIndex(
               (section) => getSectionName(section) === 'attributions',
             );

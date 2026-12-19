@@ -9,24 +9,30 @@ permissions:
 
 jobs:
   validate_purpose:
-    name: Validate PR Purpose
+    name: Check Purpose
     uses: ./.github/workflows/validate_pr_purpose.yml
 
   validate_related_issue:
-    name: Validate Related Issue
+    name: Check Related Issue
     uses: ./.github/workflows/validate_pr_related_issue.yml
 
   validate_dco:
-    name: Validate DCO Attestation
+    name: Check DCO Attestation
     uses: ./.github/workflows/validate_pr_dco.yml
 
   validate_no_empty_sections:
-    name: Validate PR Sections
+    name: Check PR Sections
     uses: ./.github/workflows/validate_pr_no_empty_sections.yml
 
   finalize_pr_validation:
-    name: Finalize PR validation
-    needs: [validate_purpose, validate_related_issue, validate_dco, validate_no_empty_sections]
+    name: Finalize Validation
+    needs:
+      [
+        validate_purpose,
+        validate_related_issue,
+        validate_dco,
+        validate_no_empty_sections,
+      ]
     if: always()
     runs-on: ubuntu-latest
     steps:

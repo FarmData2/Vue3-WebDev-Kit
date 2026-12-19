@@ -1,4 +1,4 @@
-name: Preprocess PR Retarget Base
+name: Retarget PR Base Branch
 
 on:
   workflow_call:
@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   retarget_pr_base:
-    name: Retarget PR base branch
     runs-on: ubuntu-latest
     steps:
       - name: Retarget PR from assignment start branch
@@ -60,6 +59,35 @@ jobs:
             if (pr.data.base.ref === startBranch) {
               core.info(`PR already targets the configured start branch "${startBranch}".`);
               return;
+            }
+
+            const headOwner = pr.data.head.repo?.owner?.login;
+            if (!headOwner) {
+              throw new Error('Unable to determine the PR head repository owner.');
+            }
+
+            const openPullRequests = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              head: `${headOwner}:${pr.data.head.ref}`,
+              base: startBranch,
+            });
+            const conflictingPullRequests = openPullRequests.filter((candidate) =>
+              candidate.number !== pullNumber &&
+              candidate.head.ref === pr.data.head.ref &&
+              candidate.head.repo?.owner?.login === headOwner &&
+              candidate.base.ref === startBranch,
+            );
+
+            for (const conflictingPullRequest of conflictingPullRequests) {
+              await github.rest.pulls.update({
+                owner,
+                repo,
+                pull_number: conflictingPullRequest.number,
+                state: 'closed',
+              });
+              core.info(`Closed conflicting PR #${conflictingPullRequest.number} targeting "${startBranch}".`);
             }
 
             await github.rest.pulls.update({
