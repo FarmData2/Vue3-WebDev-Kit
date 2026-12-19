@@ -68,39 +68,47 @@ jobs:
               core.setFailed('The PR template Licensing Certification section does not contain a checkbox.');
               return;
             }
-            const templateAttestation = templateCheckboxLine.replace(
-              /^\s*[-*]\s+\[[ xX]\]\s+/,
-              '',
-            ).trim();
+            const checkboxPattern = /^(\s*[-*]\s+\[)([ xX])(\]\s+)(.*)$/;
+            const templateCheckboxMatch = checkboxPattern.exec(templateCheckboxLine);
 
             const body = pr.data.body || '';
             const { preamble, sections } = parseSections(body);
-            const licensingIndex = sections.findIndex(
+            const licensingSections = sections.filter(
               (section) => getSectionName(section) === 'licensing certification',
             );
-            let licensingSection = templateSection;
-            if (licensingIndex !== -1) {
-              const existingSection = sections.splice(licensingIndex, 1)[0];
-              const hasAttestationCheckbox = existingSection.split(/\r?\n/).some((line) => {
-                const checkbox = /^\s*[-*]\s+\[[ xX]\]\s+(.+)$/.exec(line);
-                return checkbox && checkbox[1].includes(templateAttestation);
+            let preserveCheckedState = false;
+            if (licensingSections.length === 1) {
+              const existingCheckboxLine = licensingSections[0].split(/\r?\n/).find((line) => {
+                const checkbox = checkboxPattern.exec(line);
+                if (!checkbox) {
+                  return false;
+                }
+                return checkbox[4] === templateCheckboxMatch[4];
               });
-              if (hasAttestationCheckbox) {
-                licensingSection = existingSection;
-              } else {
-                core.info('Replaced the incomplete Licensing Certification section with the PR template section.');
-              }
+              const existingCheckbox = existingCheckboxLine && checkboxPattern.exec(existingCheckboxLine);
+              preserveCheckedState = Boolean(
+                existingCheckbox && existingCheckbox[2].toLowerCase() === 'x',
+              );
             }
-            const attributionIndex = sections.findIndex(
+            const licensingSection = templateSection.replace(
+              templateCheckboxLine,
+              templateCheckboxLine.replace(checkboxPattern, (_match, prefix, _state, suffix, text) =>
+                `${prefix}${preserveCheckedState ? 'x' : ' '}${suffix}${text}`,
+              ),
+            );
+            const remainingSections = sections.filter(
+              (section) => getSectionName(section) !== 'licensing certification',
+            );
+            const attributionIndex = remainingSections.findIndex(
               (section) => getSectionName(section) === 'attributions',
             );
-            sections.splice(
-              attributionIndex === -1 ? sections.length : attributionIndex,
+            remainingSections.splice(
+              attributionIndex === -1 ? remainingSections.length : attributionIndex,
               0,
               licensingSection,
             );
 
-            const updatedBody = [preamble, ...sections].filter(Boolean).join('\n\n');
+            const updatedBody = [preamble, ...remainingSections].filter(Boolean).join('\n\n');
             if (updatedBody !== body) {
               await github.rest.pulls.update({
                 owner,
@@ -108,5 +116,5 @@ jobs:
                 pull_number: pullNumber,
                 body: updatedBody,
               });
-              core.info('Placed the Licensing Certification section before Attributions or at the end of the PR body.');
+              core.info('Ensured one template Licensing Certification section is last or immediately before Attributions.');
             }
