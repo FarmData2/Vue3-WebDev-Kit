@@ -1,18 +1,17 @@
-name: Validate PR Purpose
+name: Check for Purpose Content
 
 on:
   workflow_call:
     outputs:
       passed:
         description: Whether the PR Purpose section contains non-placeholder content
-        value: ${{ jobs.validate.outputs.passed }}
+        value: ${{ jobs.validate_purpose.outputs.passed }}
 
 permissions:
   pull-requests: read
 
 jobs:
-  validate:
-    name: Check Purpose content
+  validate_purpose:
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

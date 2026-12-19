@@ -1,18 +1,17 @@
-name: Validate PR No Empty Sections
+name: Check for Empty Sections
 
 on:
   workflow_call:
     outputs:
       passed:
         description: Whether every third-level heading section contains content
-        value: ${{ jobs.validate.outputs.passed }}
+        value: ${{ jobs.validate_no_empty_sections.outputs.passed }}
 
 permissions:
   pull-requests: read
 
 jobs:
-  validate:
-    name: Check for empty sections
+  validate_no_empty_sections:
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

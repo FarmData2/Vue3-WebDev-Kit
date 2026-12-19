@@ -1,18 +1,17 @@
-name: Validate PR DCO Attestation
+name: Check for DCO Attestation
 
 on:
   workflow_call:
     outputs:
       passed:
         description: Whether the DCO attestation checkbox is checked
-        value: ${{ jobs.validate.outputs.passed }}
+        value: ${{ jobs.validate_dco.outputs.passed }}
 
 permissions:
   pull-requests: read
 
 jobs:
-  validate:
-    name: Check DCO attestation
+  validate_dco:
     runs-on: ubuntu-latest
     outputs:
       passed: ${{ steps.check.outputs.passed }}

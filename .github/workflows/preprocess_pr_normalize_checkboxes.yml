@@ -7,8 +7,7 @@ permissions:
   pull-requests: write
 
 jobs:
-  normalize:
-    name: Normalize checkboxes
+  normalize_checkboxes:
     runs-on: ubuntu-latest
     steps:
       - name: Normalize checked boxes

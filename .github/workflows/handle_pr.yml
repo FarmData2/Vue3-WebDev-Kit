@@ -1,4 +1,4 @@
-name: Handle PR
+name: Handle PR Events
 
 on:
   pull_request_target:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   new_pr:
-    name: New PR handling
+    name: New PR
     if: github.event.action == 'opened'
     permissions:
       contents: write
