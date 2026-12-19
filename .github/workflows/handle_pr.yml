@@ -20,7 +20,7 @@ jobs:
   preprocess_pr:
     name: Preprocess PR
     needs: new_pr
-    if: always() && github.event.action != 'reopened'
+    if: always() && github.event.action != 'reopened' && github.event.action != 'ready_for_review'
     uses: ./.github/workflows/preprocess_pr.yml
 
   validate_pr:
