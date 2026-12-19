@@ -61,6 +61,35 @@ jobs:
               return;
             }
 
+            const headOwner = pr.data.head.repo?.owner?.login;
+            if (!headOwner) {
+              throw new Error('Unable to determine the PR head repository owner.');
+            }
+
+            const openPullRequests = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              head: `${headOwner}:${pr.data.head.ref}`,
+              base: startBranch,
+            });
+            const conflictingPullRequests = openPullRequests.filter((candidate) =>
+              candidate.number !== pullNumber &&
+              candidate.head.ref === pr.data.head.ref &&
+              candidate.head.repo?.owner?.login === headOwner &&
+              candidate.base.ref === startBranch,
+            );
+
+            for (const conflictingPullRequest of conflictingPullRequests) {
+              await github.rest.pulls.update({
+                owner,
+                repo,
+                pull_number: conflictingPullRequest.number,
+                state: 'closed',
+              });
+              core.info(`Closed conflicting PR #${conflictingPullRequest.number} targeting "${startBranch}".`);
+            }
+
             await github.rest.pulls.update({
               owner,
               repo,
