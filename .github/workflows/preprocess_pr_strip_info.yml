@@ -28,7 +28,18 @@ jobs:
 
             const finishSection = () => {
               if (sectionHasContent) {
-                cleanedLines.push(...sectionLines.filter((line) => !line.startsWith(infoPrefix)));
+                const contentLines = sectionLines.slice(1);
+                const cleanedContentLines = contentLines.filter((line) => !line.startsWith(infoPrefix));
+                const removedPlaceholder = cleanedContentLines.length < contentLines.length;
+
+                if (removedPlaceholder) {
+                  while (cleanedContentLines.length && !cleanedContentLines[0].trim()) {
+                    cleanedContentLines.shift();
+                  }
+                  cleanedContentLines.unshift('');
+                }
+
+                cleanedLines.push(sectionLines[0], ...cleanedContentLines);
               } else {
                 cleanedLines.push(...sectionLines);
               }
