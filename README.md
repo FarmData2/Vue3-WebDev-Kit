@@ -52,6 +52,7 @@ The assignments in this kit are written as issues in this repository. These assi
       - The "Tasks" and "Self Check" sections contain numbered lists that define:
         - The tasks to be completed.
         - A set of self-check questions students can use to check their comprehension of the material.
+    - Fourth level headings can be used within tasks in place of numbered lists for additional emphasis when each task requires explanation.  Text should be indented below these headings (use `<dl><dd> </dd></dl>` HTML tags.
 - Body Text Formatting
   - _Italics_ indicate the first use of important terms.
     - Hypertext Markup Language (HTML) uses _tags_ to structure the content on web pages.
@@ -68,6 +69,7 @@ The assignments in this kit are written as issues in this repository. These assi
     - Both i.e. and e.g. are followed by commas.
 - Terminology
   - Copilot _modes_ (_suggestions_, _ask_, _edit_, _agent_, _plan_).
+  - Copilot provides _suggestions_.
   - Intellisense provides _completions_.
 
 ### Structure
@@ -79,14 +81,13 @@ The assignments in this kit are written as issues in this repository. These assi
     - This file is used by the Git shim (`bin/git`) to confirm the right starting point when creating a feature branch.
     - The `.assignment` file contains:
       ```text
-      assignment: Test It - this is a test.
-      start-branch: git-shim
+      assignment: Tutorial A - this is a test.
+      start-branch: start-tutorial-A
       issue: 7
       ```
-    - `Assignment` gives the title of the assignment.
+    - `assignment` gives the title of the assignment.
     - `start-branch` gives the exact name of the start branch (the one containing the file.)
     - `issue` indicates the number in the issue tracker for the assignment.
-
 - If commits are added to `main`, they should be merged into all `start-...` branches.
 
 ---
