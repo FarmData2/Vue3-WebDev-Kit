@@ -6,8 +6,8 @@ When working on tutorials and extensions in the Vue3-WebDev-Kit you will be work
 
 The contribution workflow consists of the steps given below. Click "&#9654; Purpose" for an explanation of purpose of the step. Click " &#9654; Commands" for the specific Git/GitHub commands that can be used to carry out the step.
 
-**1. Log into GitHub**
-<dt><dd>
+### 1. Log into GitHub
+
 <details>
 <summary>Purpose</summary>
 
@@ -22,7 +22,6 @@ Visit the [GitHub login page](https://github.com/login).
 If you are already logged in you will be taken to your personal GitHub page. If not, you will be able to log in.
 
 </details>
-</dd></dt>
 
 ### 2. Start your Vue3-WebDev-Kit Codespace
 
