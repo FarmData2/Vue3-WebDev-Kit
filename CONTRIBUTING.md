@@ -4,46 +4,88 @@ When working on tutorials and extensions in the Vue3-WebDev-Kit you will be work
 
 ## Contribution Workflow
 
-The contribution workflow consists of the steps given below. Click "&#9654; Purpose" for an explanation of purpose of the step. Click " &#9654; Commands" for the specific Git/GitHub commands that can be used to carry out the step.
+The contribution workflow consists of the steps given below. Click the "&#9654;" for an explanation of the step and the specific Git/GitHub commands that can be used to carry it out.
 
-### 1. Log into GitHub
+1. <a id="log-into-github"></a>
+   <details>
+   <summary><b>Log Into GitHub</b></summary>
 
-<details>
-<summary>Purpose</summary>
+   **Purpose**
 
-You must be logged into your GitHub account in order to start a Codespace.
+   You must be logged into your GitHub account in order to start a Codespace.
 
-</details>
-<details>
-<summary>Commands</summary>
+   **Commands**
 
-Visit the [GitHub login page](https://github.com/login).
+   Visit the [GitHub login page](https://github.com/login).
 
-If you are already logged in you will be taken to your personal GitHub page. If not, you will be able to log in.
+   If you not logged in, you will be able to log in. If you are already logged in you will be taken to your personal GitHub page.
 
-</details>
+   </details>
 
-### 2. Start your Vue3-WebDev-Kit Codespace
+2. <a id="start-vue3-webdev-kit-codespace"></a>
+   <details>
+   <summary><b>Start your Vue3-WebDev-Kit Codespace</b></summary>
 
-<details>
-<summary>Purpose</summary>
+   **Purpose**
 
-Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.
+   Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.
 
-</details>
-<details>
-<summary>Commands</summary>
+   **Commands**
 
-This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.
+   This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.
 
-When the codespace is ready the following message will appear in the terminal:</p>
+   When the codespace is ready the following message will appear in the terminal:</p>
 
-```text
-*****************************************
-The Vue3 WebDev Kit is now ready for use.
-*****************************************
-```
+   ```text
+   *****************************************
+   The Vue3 WebDev Kit is now ready for use.
+   *****************************************
+   ```
 
-</details>
+   </details>
 
-### 3. Synchronize with the Upstream Repository
+3. <a id="synchronize-with-the-upstream-repository"></a>
+   <details>
+   <summary><b>Synchronize with the Upstream Repository</b></summary>
+
+   **Purpose**
+
+   When maintainers merge new contributions into the upstream `main` branch, your copy of `main` will not automatically contain those changes. Synchronizing your `main` branch brings any changes to the upstream `main` branch into your `main` branch. This ensures that you are working from the most up to date version of the project.
+
+   **Commands**
+
+   ```bash
+   git switch main
+   git pull --ff-only upstream main
+   git push origin main
+   ```
+
+   </details>
+
+4. <a id="fetch-the-starter-branch-for-the-assignment"></a>
+   <details>
+   <summary><b>Fetch the Starter Branch for the Assignment</b></summary>
+
+   **Purpose**
+
+   Stuff...
+
+   **Commands**
+
+   Stuff...
+
+   </details>
+
+5. <a id="create-a-feature-branch-for-your-work"></a>
+   <details>
+   <summary><b>Create a Feature Branch for your Work</b></summary>
+
+   **Purpose**
+
+   Stuff...
+
+   **Commands**
+
+   Stuff...
+
+   </details>
