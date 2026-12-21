@@ -8,18 +8,18 @@ The contribution workflow consists of the steps given below. Click "&#9654; Purp
 
 ### 1. Log into GitHub
 
-<dt>
-  <dd>
-    <details>
-      <summary>Purpose</summary>
-      <p>You must be logged into your GitHub account in order to start a Codespace.</p>
-    </details>
-    <details>
-      <summary>Commands</summary>
-      <p>This link will take you to the [GitHub login page](https://github.com/login), if you are not already logged in. If you are logged in it will take you to your personal GitHub page.</p>
-    </details>
-  </dd>
-</dt>
+<ul>
+  <details>
+    <summary>Purpose</summary>
+    <p>You must be logged into your GitHub account in order to start a Codespace.</p>
+  </details>
+  <details>
+    <summary>Commands</summary>
+
+    Visit the [GitHub login page](https://github.com/login). If you are already logged in you will be taken to your personal GitHub page. If not, you will be able to log in.</p>
+
+  </details>
+</ul>
 
 ### 2. Start your Vue3-WebDev-Kit Codespace
 
