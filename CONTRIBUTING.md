@@ -8,38 +8,30 @@ The contribution workflow consists of the steps given below. Click "&#9654; Purp
 
 ### 1. Log into GitHub
 
-<ul>
-  <details>
-    <summary>Purpose</summary>
-    <p>You must be logged into your GitHub account in order to start a Codespace.</p>
-  </details>
-  <details>
-    <summary>Commands</summary>
-
-    Visit the [GitHub login page](https://github.com/login). If you are already logged in you will be taken to your personal GitHub page. If not, you will be able to log in.</p>
-
-  </details>
-</ul>
+<details>
+  <summary>Purpose</summary>
+  <p>You must be logged into your GitHub account in order to start a Codespace.</p>
+</details>
+<details>
+  <summary>Commands</summary>
+  <p>Visit the [GitHub login page](https://github.com/login). If you are already logged in you will be taken to your personal GitHub page. If not, you will be able to log in.</p>
+</details>
 
 ### 2. Start your Vue3-WebDev-Kit Codespace
 
-<dt>
-  <dd>
-    <details>
-      <summary>Purpose</summary>
-      <p>Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.<p>
-    </details>
-    <details>
-      <summary>Commands</summary>
-      <p>This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.</p>
-      <p>When the codespace is ready the following message will appear in the terminal:</p>
-      ```bash
-      *****************************************
-      The Vue3 WebDev Kit is now ready for use.
-      *****************************************
-      ```
-    </details>
-  </dd>
-</dt>
+<details>
+  <summary>Purpose</summary>
+  <p>Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.<p>
+</details>
+<details>
+  <summary>Commands</summary>
+  <p>This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.</p>
+  <p>When the codespace is ready the following message will appear in the terminal:</p>
+  ```bash
+  *****************************************
+  The Vue3 WebDev Kit is now ready for use.
+  *****************************************
+  ```
+</details>
 
 ### 3. Synchronize with the Upstream Repository
