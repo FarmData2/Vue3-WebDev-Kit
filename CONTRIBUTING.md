@@ -26,18 +26,24 @@ If you are already logged in you will be taken to your personal GitHub page. If 
 ### 2. Start your Vue3-WebDev-Kit Codespace
 
 <details>
-  <summary>Purpose</summary>
-  <p>Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.<p>
+<summary>Purpose</summary>
+
+Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.
+
 </details>
 <details>
-  <summary>Commands</summary>
-  <p>This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.</p>
-  <p>When the codespace is ready the following message will appear in the terminal:</p>
-  ```bash
-  *****************************************
-  The Vue3 WebDev Kit is now ready for use.
-  *****************************************
-  ```
+<summary>Commands</summary>
+
+This link will take you to a page where you can [open your codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace#opening-an-existing-codespace-from-the-your-codespaces-page), if it is not already open.
+
+When the codespace is ready the following message will appear in the terminal:</p>
+
+```text
+*****************************************
+The Vue3 WebDev Kit is now ready for use.
+*****************************************
+```
+
 </details>
 
 ### 3. Synchronize with the Upstream Repository
