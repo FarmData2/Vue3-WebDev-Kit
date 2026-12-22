@@ -9,6 +9,8 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 1. <a id="log-into-github"></a>
    <details>
    <summary><b>Log Into GitHub</b></summary>
+   <dl><dd>
+   &nbsp;
 
    **Purpose**
 
@@ -20,15 +22,19 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
    If you not logged in, you will be able to log in. If you are already logged in you will be taken to your personal GitHub page.
 
+   <br>
    </details>
+   </dd></dl>
 
 2. <a id="start-vue3-webdev-kit-codespace"></a>
    <details>
    <summary><b>Start your Vue3-WebDev-Kit Codespace</b></summary>
+   &nbsp;
+   <dl><dd>
 
    **Purpose**
 
-   Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions.
+   Your Vue3-WebDev-Kit Codespace is the dev environment in which you will edit files and issue Git commands as you complete the tutorials and extensions. You'll need to have it running anytime you work on the assignments.
 
    **Commands**
 
@@ -42,43 +48,230 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
    *****************************************
    ```
 
+   <br>
    </details>
+   </dd></dl>
 
 3. <a id="synchronize-with-the-upstream-repository"></a>
    <details>
    <summary><b>Synchronize with the Upstream Repository</b></summary>
+   &nbsp;
+   <dl><dd>
 
    **Purpose**
 
-   When maintainers merge new contributions into the upstream `main` branch, your copy of `main` will not automatically contain those changes. Synchronizing your `main` branch brings any changes to the upstream `main` branch into your `main` branch. This ensures that you are working from the most up to date version of the project.
+   When working on a project with multiple contributors, the maintainers merge changes from other contributors into the upstream `main` branch. Those changes are not automatically added to your copies of the `main` branch. Synchronizing your `main` branch with the upstream copies any new changes in the upstream `main` branch into your `main` branch. It a good idea to sync with the upstream repository regularly to ensure that you are working from the most up to date version of the project.
 
    **Commands**
 
-   ```bash
-   git switch main
-   git pull --ff-only upstream main
-   git push origin main
-   ```
+   **1)** `git switch main`
+   - Makes the `main` branch the active branch.
 
+   **2)** `git pull --ff-only upstream main`
+   - Fetches and merges the changes from the `main` branch in the `upstream` repository into the `main` branch in your local repository.
+
+   **3)** `git push origin main`
+   - Copies the updated `main` branch into the `origin` repository in your GitHub space.
+
+   <br>
    </details>
+   </dd></dl>
 
-4. <a id="fetch-the-starter-branch-for-the-assignment"></a>
+4. <a id="fetch-the-start-branch-for-the-assignment"></a>
    <details>
-   <summary><b>Fetch the Starter Branch for the Assignment</b></summary>
+   <summary><b>Fetch the Start Branch for the Assignment</b></summary>
+   &nbsp;
+   <dl><dd>
 
    **Purpose**
 
-   Stuff...
+   The Vue3-WebDev-Kit provides a _start branch_ for each tutorial and each extension. The start branch is a normal Git branch that contains the starting point for the assignment. Using a start branch ensures that everyone begins the assignment from the same point and also provides you with practice reading and extending code written by others.
 
    **Commands**
 
-   Stuff...
+   `start-branch` is a placeholder in the command below and must be replaced with the name of the start branch given in the assignment.
 
+   **1)** `git fetch upstream start-branch`
+   - Copies the start branch from the `upstream` repository to your local repository.
+
+   <br>
    </details>
+   </dd></dl>
 
-5. <a id="create-a-feature-branch-for-your-work"></a>
+5. <a id="create-and-switch-to-a-feature-branch"></a>
    <details>
-   <summary><b>Create a Feature Branch for your Work</b></summary>
+   <summary><b>Create and Switch to a Feature Branch</b></summary>
+   &nbsp;
+   <dl><dd>
+
+   **Purpose**
+
+   Creating a _feature branch_ in Git makes a full copy of another branch and provides a clean starting point from which to add new changes. Using feature branches keeps your changes separate the code that is contained in the upstream project (e.g., the `main` branch or a start branch). Feature branches are also the standard way of collecting a set of changes from which to make a pull request. You will create and switch to a feature branch for each assignment in the Vue3-WebDev-Kit.
+
+   **Commands**
+
+   `start-branch` and `my-feature-branch` are placeholders in the command below. `start-branch` must be replaced with the name of the start branch given in the assignment. `my-feature-branch` must be replaced with a name that is descriptive of the assignment.
+
+   **1)** `git checkout upstream/start-branch`
+   - Switches to the start branch, making it the active branch.
+
+   **2)** `git status`
+   - Confirms that the start branch is now the active branch.
+
+   **3)** `git branch my-feature-branch`
+   - Creates a new feature branch.
+   - You will be asked to confirm that the branch is for the assignment you intend to work on. Enter `y` to confirm.
+   - If you see the message "No valid assignment metadata was found for the current branch." then start branch for the assignment is not active. Enter `N` to cancel and try again.
+
+   **4)** `git switch my-feature-branch`
+   - Makes the new feature branch the active branch.
+
+   **5)** `git status`
+   - Confirms that the new feature branch is now the active branch.
+
+   <br>
+   </details>
+   </dd></dl>
+
+6. <a id="make-and-test-a-change"></a>
+   <details>
+   <summary><b>Make and Test a Change</b></summary>
+   <dl><dd>
+   &nbsp;
+
+   **Purpose**
+
+   Try to work incrementally, making one small focused change at a time and testing each change as you make it. Working incrementally like this helps make your changes easier to understand, test, and debug.
+
+   **Commands**
+
+   In the early assignments you'll test by viewing the web page you are working on. In later assignments, you'll test by running a Vue App using the Vite Development Server or by running automated tests in Cypress. The different commands sections below provide the instructions that you will need..
+
+   <details>
+   <summary><b>Viewing a Web Page</b> (Assignments A - C)</summary>
+   <dl><dd>
+   &nbsp;
+
+   **1)** Click "PORTS" tab in in the bottom center of the Visual Studio Code window, just below the editor where you modify the code.
+
+   ![The "PORTS" tab is just below the editor window.](./docs/images/ports-tab.png)
+
+   **2)** Find the row for the "Port" `http (8000)`, which represents the web server that hosts the web pages that you are working on in the Vue3-WebDev-Kit.
+
+   **3)** Point at the link in the second column titled "Forwarded Address".
+
+   **4)** Click on the small _globe icon_ that appears.
+
+   ![The globe icon used to open the page in the browser.](./docs/images/open-http-in-browser.png)
+
+   **5)** Use the links in the "Directory listing for /" tab that opened in your browser to navigate to the page that you have changed.
+
+   **6)** When you make changes to a page's source, use the reload button in the browser to update the page in the browser.
+
+   </dd></dl>
+   </details>
+
+   <details>
+   <summary><b>Running the Vue App in the Vite Development Server</b> (Assignments D - G)</summary>
+   <dl><dd>
+   &nbsp;
+
+   **1)** `npm run dev`
+   - Starts the Vite Development Server.
+
+   **2)** You will see some output in the Terminal indicating that Vite is running.
+
+   **3)** Open the "Ports" tab.
+
+   **4)** Point a the "Forwarded Address" URL for the "Vite (5173)" port.
+
+   **5)** Click on the small _globe icon_ that appears.
+
+   **6)** It can be helpful to drag the browser tab containing the Vite development server to a separate browser window so that you can see both your Codespace and the server.
+
+   </dd></dl>
+   </details>
+
+   <details>
+   <summary><b>Running Automated Tests in Cypress</b> (Assignments E - G)</summary>
+   <dl><dd>
+   &nbsp;
+
+   **1)** Ensure that you are in the `web-projects/flashword-vite` directory.
+
+   **2)** `npx cypress open`
+   - Opens the Cypress test runner in your Codespace.
+
+   **3)** Confirm that Cypress has run. When Cypress is running it will appear that nothing has happened and that the terminal has frozen. This is because Cypress is running on a machine somewhere in GitHub's cloud. In the next steps we'll open a window that will allow us to see Cypress running on that machine.
+
+   If you see a message indicating "Need to install the following packages:" you are not in the `web-projects/flashword-vite directory`. Use CTRL+C to cancel and try again.
+
+   **4)** Open the "Ports" tab.
+
+   **5)** Point a the "Forwarded Address" URL for the "noVNC (6901)" port.
+
+   **5)** Click on the small _globe icon_ that appears.
+
+   **6)** Click the noVNC "Connect" button in the "fluxbox - noVNC" browser tab that opens.
+
+   **7)** The Cypress window will open in the "fluxbox - noVNC" browser tab.
+
+   **8)** It can be helpful to drag the "fluxbox - noVNC" browser tab to a separate browser window so that you can see both your Codespace and Cypress.
+
+   </dd></dl>
+   </details>
+
+   <br>
+   </details>
+   </dd></dl>
+
+7. <a id="stage-and-commit-the-change"></a>
+   <details>
+   <summary><b>Stage and Commit the Change</b></summary>
+
+   **Purpose**
+
+   The changes that you have made are in your _local files_ or your _working tree_. They are saved in your Codespace, but are not yet in your feature branch. To add these changes to your feature branch you must _stage_ the changed files, and then _commit_ the staged files.
+
+   Before actually making the commit the Vue3-WebDev-Kit dev environment _lints_ the changes. This _linting_ step checks to ensure that the changes are properly formatted, use good style, and do not contain broken links or spelling errors. If there are any _linting errors_ then the commit will be blocked from happening.
+
+   **Commands**
+
+   **1)** `git status`
+   - confirms that your feature branch is active and that Git sees the changes that you have made.
+
+   **2)** `git stage .` or `git stage <file-path>`
+   - stages all file (`.`) or specific files (`<file-path>`) for the next commit.
+
+   **3)** `git status`
+   - confirms that the changed files that you want to commit are now staged.
+
+   **4)** `git commit -m "a message describing the changes in this commit"`
+   - commits the changes to your feature branch with the specified commit message.
+
+   **5)** Look at the output from the `git commit` command to confirm that the commit was successful. If there are any linting errors reported you will need to correct them, stage the new changes, and try your commit again.
+   </details>
+
+8. <a id="push-your-feature-branch-to-github"></a>
+
+   <details>
+   <summary><b>Push your Feature Branch to GitHub</b></summary>
+
+   **Purpose**
+
+   The changes that you have made are now committed to your feature branch in the local copy of the repository in your Codespace. You now need to _push_ that feature branch to the `origin` repository in your GitHub space. Once it is there, you will be able to create a pull request.
+
+   **Commands**
+
+   **1)** `git push origin my-feature-branch`
+   - Copies the feature branch from your local repository to your `origin` repository on GitHub.
+
+   </details>
+
+9. <a id="create-a-pull-request"></a>
+
+   <details>
+   <summary><b>Create a Pull Request</b></summary>
 
    **Purpose**
 
@@ -86,6 +279,51 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
    **Commands**
 
-   Stuff...
+   **1)** [Create a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request#creating-the-pull-request).
 
    </details>
+
+10. <a id="add-more-changes"></a>
+
+    <details>
+    <summary><b>Add More Changes</b></summary>
+
+    **Purpose**
+
+    Stuff...
+
+    **Commands**
+
+    Stuff...
+
+    </details>
+
+11. <a id="mark-your-pull-request-ready-for-review"></a>
+
+    <details>
+    <summary><b>Mark your Pull Request Ready for Review</b></summary>
+
+    **Purpose**
+
+    Stuff...
+
+    **Commands**
+
+    Stuff...
+
+    </details>
+
+12. <a id="check-the-github-workflow-actions"></a>
+
+    <details>
+    <summary><b>Check the GitHub Workflow Actions</b></summary>
+
+    **Purpose**
+
+    Stuff...
+
+    **Commands**
+
+    Stuff...
+
+    </details>
