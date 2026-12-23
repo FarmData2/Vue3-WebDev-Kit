@@ -233,23 +233,27 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
    The changes that you have made are in your _local files_ or your _working tree_. They are saved in your Codespace, but are not yet in your feature branch. To add these changes to your feature branch you must _stage_ the changed files, and then _commit_ the staged files.
 
-   Before actually making the commit the Vue3-WebDev-Kit dev environment _lints_ the changes. This _linting_ step checks to ensure that the changes are properly formatted, use good style, and do not contain broken links or spelling errors. If there are any _linting errors_ then the commit will be blocked from happening.
+   Before actually making the commit the Vue3-WebDev-Kit dev environment _lints_ the changes. Projects use _linting_ to ensure that changes are properly formatted, use good style, and do not contain broken links or spelling errors. If there are any _linting errors_ then the Vue3-WebDev-Kit dev environment blocks the commit.
 
    **Commands**
 
    **1)** `git status`
-   - confirms that your feature branch is active and that Git sees the changes that you have made.
+   - Confirms that your feature branch is active and that Git sees the changes that you have made.
 
    **2)** `git stage .` or `git stage <file-path>`
-   - stages all file (`.`) or specific files (`<file-path>`) for the next commit.
+   - Stages all file (`.`) or specific files (`<file-path>`) for the next commit.
 
    **3)** `git status`
-   - confirms that the changed files that you want to commit are now staged.
+   - Confirms that the changed files that you want to commit are now staged.
 
    **4)** `git commit -m "a message describing the changes in this commit"`
-   - commits the changes to your feature branch with the specified commit message.
+   - Commits the changes to your feature branch with the specified commit message.
 
    **5)** Look at the output from the `git commit` command to confirm that the commit was successful. If there are any linting errors reported you will need to correct them, stage the new changes, and try your commit again.
+
+   **6)** `git status`
+   - Confirms that you have successfully committed all of your intended changes.
+
    </details>
 
 8. <a id="push-your-feature-branch-to-github"></a>
@@ -263,6 +267,8 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
    **Commands**
 
+   `my-feature-branch` is a placeholder and must be replaced with the name that you used for your feature branch.
+
    **1)** `git push origin my-feature-branch`
    - Copies the feature branch from your local repository to your `origin` repository on GitHub.
 
@@ -275,12 +281,20 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
    **Purpose**
 
-   Stuff...
+   A _pull request_ (PR) notifies the maintainers of a project that you have changes (e.g., a bug fix, a new feature, etc.) that you would like them to consider merging into the project.
+
+   Making a PR, even though you haven't finished your work, allows your instructor to see your changes and monitor your progress. This can be very helpful if you have questions. It is also models a preferred workflow used by many real projects.
 
    **Commands**
 
    **1)** [Create a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request#creating-the-pull-request).
+   - Be sure to provide a descriptive title for your PR and to complete all sections of the PR template with the requested information.
 
+   **2)** Visit the upstream repository %%DEPLOYED_KIT_URL%%.
+
+   **3)** Open the "Pull requests" tab.
+
+   **4)** Find your pull request to verify that it has been made.
    </details>
 
 10. <a id="add-more-changes"></a>
@@ -290,12 +304,26 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
     **Purpose**
 
-    Stuff...
+    It is common to make a separate commit to your feature branch for each identifiable change that you make. These separate commits help to communicate what you have done and how you have done it.
 
     **Commands**
 
-    Stuff...
+    `my-feature-branch` is a placeholder and must be replaced with the name that you used for your feature branch.
 
+    **1)** Use the following commands to stage and commit each new change.
+
+    ```text
+    git status
+    git stage .
+    git commit -m "a message describing the changes in this commit"
+    ```
+
+    **2)** Check the output of the `git commit` command. Fix any linting failures. Then try to stage and commit your changes again.
+
+    **3)** `git push origin my-feature-branch`
+    - Pushes your feature branch to your `origin` repository on GitHub to add the new commit in your PR.
+
+    **4)** Repeat this step until you have completed the assignment.
     </details>
 
 11. <a id="mark-your-pull-request-ready-for-review"></a>
@@ -305,25 +333,44 @@ The contribution workflow consists of the steps given below. Click the "&#9654;"
 
     **Purpose**
 
-    Stuff...
+    When your work is complete you will mark your PR as "Ready for review" to let the maintainers (i.e., your instructor) know that your work is ready for them to look at.
 
     **Commands**
 
-    Stuff...
+    **1)** Visit the upstream repository %%DEPLOYED_KIT_URL%%.
+
+    **2)** Open the "Pull requests" tab.
+
+    **3)** Find your pull request.
+
+    **4)** [Mark your pull request as "Ready for review"](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/changing-the-stage-of-a-pull-request#marking-a-pull-request-as-ready-for-review)
 
     </details>
 
-12. <a id="check-the-github-workflow-actions"></a>
+12. <a id="review-the-pr-checks"></a>
 
     <details>
-    <summary><b>Check the GitHub Workflow Actions</b></summary>
+    <summary><b>Review the Pull Request Checks</b></summary>
 
     **Purpose**
 
-    Stuff...
+    When you open a new PR, or edit, add commits to, or otherwise change an existing PR, the Vue-WebDev-Kit runs a collection of _checks_ on it. These checks ensure that the PR is properly formed and contains the required information. If any of the checks fail, the PR is not ready for review and it is converted back to a draft.
 
     **Commands**
 
-    Stuff...
+    After marking your PR as "Ready for review":
+
+    **1)** Find the section of the PR near the bottom that shows the status of the checks.
+
+    ![The status of the checks as displayed near the bottom of the PR.](./docs/images/ci-checks-in-progress.png)
+
+    **2)** Investigate any failing checks.
+
+    ![Failing checks are indicated in the check status.](./docs/images/ci-checks-failures.png)
+    - Clicking a failing check will provide information about why the check has failed.
+
+    **3)** Resolve any failing checks.
+
+    **4)**
 
     </details>
